@@ -191,6 +191,20 @@
 
   </main>
 
+  <!-- Custom Modal Dialog (Menggantikan showCustomAlert() bawaan browser agar tidak tampil domain GitHub) -->
+  <div id="custom-alert-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="closeCustomAlert()">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3.5" onclick="event.stopPropagation()">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-sm shrink-0">!</div>
+        <h3 id="custom-alert-title" class="text-sm font-extrabold text-slate-900">Informasi Panitia RT-013</h3>
+      </div>
+      <p id="custom-alert-msg" class="text-xs text-slate-700 leading-relaxed"></p>
+      <div class="pt-1 flex justify-end">
+        <button onclick="closeCustomAlert()" class="px-5 py-2 rounded-xl bg-[#1B365D] hover:bg-blue-900 text-white text-xs font-extrabold transition">OK</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Tempel URL Web App Google Apps Script dari Database_Voting2_Final_RT013_Cluster_Nice di sini:
     const WEB_APP_URL = "";
@@ -244,6 +258,19 @@
       } catch (err) {
         console.error(err);
       }
+    }
+
+    function showCustomAlert(msg, title) {
+      const m = document.getElementById('custom-alert-modal');
+      const t = document.getElementById('custom-alert-title');
+      const b = document.getElementById('custom-alert-msg');
+      if (t) t.textContent = title || 'Informasi Panitia RT-013';
+      if (b) b.textContent = msg;
+      if (m) m.classList.remove('hidden');
+    }
+    function closeCustomAlert() {
+      const m = document.getElementById('custom-alert-modal');
+      if (m) m.classList.add('hidden');
     }
 
     function showSection(sec) {
@@ -315,11 +342,11 @@
       const w = document.getElementById('sel-wilayah').value;
       const p = document.getElementById('sel-pemilih').value;
       if (!w || !p) {
-        alert('Pilih Jalan/Wilayah dan No. Rumah & Nama terlebih dahulu.');
+        showCustomAlert('Pilih Jalan/Wilayah dan No. Rumah & Nama terlebih dahulu.');
         return;
       }
       if (chosenIdx === null) {
-        alert('Pilih 1 Kandidat Ketua RT Final terlebih dahulu.');
+        showCustomAlert('Pilih 1 Kandidat Ketua RT Final terlebih dahulu.');
         return;
       }
       const k = KANDIDAT_FINAL_TOP5[chosenIdx];
@@ -361,7 +388,7 @@
       const k = KANDIDAT_FINAL_TOP5[chosenIdx];
 
       if (usedVotersSet.has(p) || Object.prototype.hasOwnProperty.call(localVotes, p)) {
-        alert('Pemilih ini sudah tercatat mengirimkan suara (form hanya berlaku 1x input).');
+        showCustomAlert('Pemilih ini sudah tercatat mengirimkan suara (form hanya berlaku 1x input).');
         return;
       }
 
@@ -398,10 +425,10 @@
           document.getElementById('success-text').textContent = out.message;
           syncAllFromSheet();
         } else {
-          alert(out.error || 'Gagal mengirim suara.');
+          showCustomAlert(out.error || 'Gagal mengirim suara.');
         }
       } catch (err) {
-        alert('Gagal terhubung: ' + err.message);
+        showCustomAlert('Gagal terhubung: ' + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = '✓ Kirim Suara Sah';
