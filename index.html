@@ -64,7 +64,7 @@
             <select id="sel-pemilih" disabled class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-slate-100 text-slate-500">
               <option value="">-- Pilih Jalan Terlebih Dahulu --</option>
             </select>
-            <p class="text-[11px] text-slate-500 mt-1.5">Jika ada kekeliruan saat mengisi, cukup kirim ulang—sistem otomatis menghitung <strong>input terakhir</strong> sebagai suara sah.</p>
+            <p class="text-[11px] text-slate-500 mt-1.5">Form berlaku <strong>1x input saja</strong> untuk setiap pemilih sah—mohon periksa kembali pilihan Anda sebelum dikirim.</p>
           </div>
         </div>
 
@@ -129,7 +129,7 @@
         <p id="success-text" class="text-xs text-slate-600"></p>
         <div class="pt-2 flex gap-2 justify-center">
           <button onclick="showSection('warga')" class="px-4 py-2.5 rounded-xl bg-[#1B365D] text-white text-xs font-bold">Lihat Daftar Belum Memilih</button>
-          <button onclick="backToForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">Koreksi / Isi Ulang</button>
+          
         </div>
       </div>
     </section>
@@ -174,7 +174,7 @@
         <h2 class="text-sm font-extrabold text-slate-900">Dashboard Panitia Voting 2</h2>
         <p class="text-xs text-slate-500">Masukkan PIN Panitia untuk melihat rekap perolehan suara final dan sebaran asal jalan pemilihnya.</p>
         <div class="flex max-w-xs mx-auto gap-2">
-          <input id="pin-input" type="password" inputmode="numeric" placeholder="PIN Panitia (default: 202613)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold" />
+          <input id="pin-input" type="password" inputmode="numeric" placeholder="Masukkan PIN Panitia" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold" />
           <button onclick="loadPanitiaData()" class="bg-[#1B365D] text-white px-4 py-2 rounded-xl text-xs font-bold">Masuk</button>
         </div>
         <p id="pin-msg" class="hidden text-xs text-rose-600 font-semibold"></p>
@@ -193,7 +193,7 @@
 
   <script>
     // Tempel URL Web App Google Apps Script dari Database_Voting2_Final_RT013_Cluster_Nice di sini:
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxt_k4O9hS1cUzGMl12CO-CqRxK5aPgHvGMieUAR9OSkwnVKE9B9BmsYBk2qT67dJJ5w/exec";
+    const WEB_APP_URL = "";
 
     let KANDIDAT_FINAL_TOP5 = [{"urut": 1, "sheetValue": "B-32 — Achmad Supardi", "nama": "Achmad Supardi", "blokRumah": "Blok B-32 • Nice 1 Barat", "foto": "", "biodata": "Dosen / Akademisi Ilmu Komunikasi & Koordinator Jalan Nice 1 Barat.", "visi": "Mewujudkan lingkungan RT-013 yang komunikatif, transparan, tertib administrasi, dan guyub antarwarga."}, {"urut": 2, "sheetValue": "E-12 — Romin ST", "nama": "Romin, S.T.", "blokRumah": "Blok E-12 • Nice 2 Barat", "foto": "", "biodata": "Sarjana Teknik (S.T.) & warga tetap RT-013 Cluster Nice.", "visi": "Menjaga keamanan, kenyamanan, dan pemeliharaan fasilitas lingkungan Cluster Nice secara berkelanjutan."}, {"urut": 3, "sheetValue": "D-15 — Billy Michael Warouw", "nama": "Billy Michael Warouw", "blokRumah": "Blok D-15 • Nice 1 Timur", "foto": "", "biodata": "Warga tetap RT-013 Cluster Nice.", "visi": "Mendorong kebersamaan warga serta koordinasi cepat dalam pelayanan dan keamanan cluster."}, {"urut": 4, "sheetValue": "D-33 / D-34 — Mula Prasetyawan S.", "nama": "Mula Prasetyawan Senja", "blokRumah": "Blok D-33 / D-34 • Nice 2 Barat", "foto": "", "biodata": "Profesional di bidang energi & gas bumi (PGN).", "visi": "Tata kelola lingkungan RT-013 yang profesional, akuntabel, ramah lingkungan, dan harmonis."}, {"urut": 5, "sheetValue": "E-31 — Didik Lukito", "nama": "Didik Lukito", "blokRumah": "Blok E-31 • Nice 3 Utara", "foto": "", "biodata": "Koordinator Jalan Nice 3 Utara & warga tetap RT-013 Cluster Nice.", "visi": "Memperkuat sinergi pengurus dan koordinator jalan demi lingkungan RT-013 yang aman dan bersih."}];
     const DPT_PER_WILAYAH = {"Nice 1 Barat": ["B-29 — John Henrikus Sihaloho", "B-30 — Taufik Budiarjo", "B-31 — Jimmy", "B-32 — Achmad Supardi", "B-33 — Arif Fitranugraha", "B-36 — Irul", "B-39 — Untung W.", "D-01 — Ismail", "D-02 — Ridwan Koswara", "D-03 — Farras Ghanikagi", "D-05 — Larasati", "D-06 — Adang", "D-07 — Susan", "D-08 — Rokhinul Huda", "D-09 — Dwi Handoko", "D-10 — Yuliska"], "Nice 1 Timur": ["A-19 / A-20 — Isbat", "A-21 — Priyanto", "A-25 — Didik Setiadi", "A-28 — Busman Temasila", "A-30 — Lisa", "A-32 — William", "A-33 — Yusra", "A-34 — Nilsen Ang", "D-15 — Billy Michael Warouw", "D-17 — Jaro Sinaga", "D-18 — Lerisma", "D-19 — Andrea Silvan Resha", "D-29 — Bambang Triwidido"], "Nice 2 Barat": ["D-32 — Ali Indra", "D-33 / D-34 — Mula Prasetyawan S.", "D-36 — Edi Hudiata", "D-37 — Edo", "D-40 — Yamin Yuliawan", "E-2 — Jaka Sutrisna", "E-3 — Alexander Prayogo", "E-6 — Basori", "E-7 — Saenal Mas'udi", "E-8 — Deny Nur Irawan", "E-9 — Chikasya", "E-11 — Khoyrul Huda", "E-12 — Romin ST"], "Nice 2 Timur": ["D-25 — Oppie", "D-27 — Yogi Herdiansyah", "D-28 — Nurhadi", "D-29 — Gunawan", "D-31 — Arief Kurniawan", "E-15 — Furqon", "E-16 / E-17 — Herroadi", "E-19 — Lutfi", "E-20 — Sodikin", "E-22 — Dian Wahyu", "E-23 — Suhendra", "E-25 — Wanto Hernawan"], "Nice 3 Utara": ["E-27 — Muhammad Ridwan Siregar", "E-29 — Freddy Siregar", "E-31 — Didik Lukito", "E-32 — Bowo", "E-33 — Syaukani", "E-35 — I J Rahmat Satyawan", "E-38 — Budi Sanyoto", "E-39 — Yulius Sigit Purnama Adhi", "E-40 — Welly", "E-41 — Endang Kumolosasi", "E-42 — Brian", "E-45 — Achmad Saepudin", "E-46 — Mochammad Soleh"], "Nice 3 Selatan": ["F-2 — Yana Suzana", "F-3 — Rasyid Ridla Siregar", "F-5 — Rismana", "F-6 — Aulia Primuharsyah", "F-7 — Alki Uasi Harya", "F-8 — Budiman", "F-9 — R. Dheny Mitrakusuma", "F-12 — Yustinus Asmara Wijayanta", "F-15 — Antonius Gama Suryajati", "F-18 — Wijanarko Heru Marsanto", "F-20 — Purnomo"], "Nice 4 & 5": ["F-21 / F-22 — Nurchaidir", "F-23 — Euis Endah Dahlia", "F-25 — Aan Anjas Ferdiansyah", "F-27 / F-28 — Nurhakim Ahmad", "F-29 — Tatang Warsito", "F-31 — Saiful Anam", "F-35 — Hendro Maryoto", "F-37 — Mira Heriyanto", "F-38 — Indra Hermawan", "F-39 — Agusmanto", "F-40 — Untung Uzaelani", "G-1 — Ali Tisnaya Tirta", "G-3 — Ridwan Suhaili", "G-5 — Yohanes Saroyo", "G-7 — Sinung Haryono", "G-8 / G-9 — Ferry", "G-11 — Singgih Setyo Budi", "G-15 — Mahdum Rozaq Umardani", "G-18 — Dika Permana Putra"], "Nice Extension": ["B-01 — Wahyu Ratnaning Tyas", "B-03 / B-05 — Afdely Sidqy", "B-06 — Lucfi Djatmeko", "B-07 — Imanta Ginting", "B-08 — Yani Koerniawan", "C-16 — Arief Rachmat", "C-18 — Ferry Daniel", "C-19 — Catur Raharjo", "C-20 — Moechalifah", "C-21 — David Suhendra", "C-22 — Mohammad Resha Khambali", "C-23 — Friend Manurung"], "Nice Luar Barat": ["B-12 — Ary Saktiawan", "B-18 — Lestari", "B-19 — Paul Yuniar", "B-23 — Raden Panji Eko Basuki Nugroho", "B-25 — Eri", "B-26 — Arman"], "Nice Luar Timur": ["A-02 — Heru Kristanoko", "A-03 — Ir. Rodrick RM Pangaribuan", "A-05 — Zulkarnaen", "A-06 — Aldy A. Masie", "A-07 — Muhammad Zakaria", "A-09 / A-10 — Joyce", "A-15 — Asmarianto", "A-16 — Paul Andow"]};
@@ -341,16 +341,37 @@
       document.getElementById('vote-form-box').classList.remove('hidden');
     }
 
+    const USED_VOTERS_KEY = 'rt013_v2_used_voters_v1';
+    let usedVotersSet = new Set();
+    try {
+      const savedUsed = JSON.parse(localStorage.getItem(USED_VOTERS_KEY) || '[]');
+      if (Array.isArray(savedUsed)) usedVotersSet = new Set(savedUsed);
+    } catch (e) {}
+
+    function markVoterUsed(pemilih) {
+      usedVotersSet.add(pemilih);
+      try {
+        localStorage.setItem(USED_VOTERS_KEY, JSON.stringify([...usedVotersSet]));
+      } catch (e) {}
+    }
+
     async function sendVote() {
       const w = document.getElementById('sel-wilayah').value;
       const p = document.getElementById('sel-pemilih').value;
       const k = KANDIDAT_FINAL_TOP5[chosenIdx];
 
+      if (usedVotersSet.has(p) || Object.prototype.hasOwnProperty.call(localVotes, p)) {
+        alert('Pemilih ini sudah tercatat mengirimkan suara (form hanya berlaku 1x input).');
+        return;
+      }
+
       if (!WEB_APP_URL) {
         localVotes[p] = { wilayah: w, calon: k.sheetValue };
+        markVoterUsed(p);
         document.getElementById('vote-confirm-box').classList.add('hidden');
         document.getElementById('vote-success-box').classList.remove('hidden');
-        document.getElementById('success-text').textContent = `Suara uji coba lokal tersimpan untuk ${p} (${w}) → ${k.sheetValue}.`;
+        document.getElementById('success-text').textContent = `Suara uji coba lokal tersimpan (1x input) untuk ${p} (${w}) → ${k.sheetValue}.`;
+        renderLocalWargaProgress();
         return;
       }
 
@@ -365,14 +386,17 @@
             wilayah: w,
             pemilih: p,
             pilihanFinal: k.sheetValue,
-            catatan: document.getElementById('txt-catatan').value
+            catatan: document.getElementById('txt-catatan').value,
+            oneTimeOnly: true
           })
         });
         const out = await res.json();
         if (out.ok) {
+          markVoterUsed(p);
           document.getElementById('vote-confirm-box').classList.add('hidden');
           document.getElementById('vote-success-box').classList.remove('hidden');
           document.getElementById('success-text').textContent = out.message;
+          syncAllFromSheet();
         } else {
           alert(out.error || 'Gagal mengirim suara.');
         }
@@ -385,7 +409,7 @@
     }
 
     function renderLocalWargaProgress() {
-      const sudahSet = new Set(Object.keys(localVotes));
+      const sudahSet = new Set([...Object.keys(localVotes), ...usedVotersSet]);
       const totalDpt = DAFTAR_WILAYAH.reduce((acc, w) => acc + DPT_PER_WILAYAH[w].length, 0);
       const totalSudah = sudahSet.size;
       const totalBelum = Math.max(totalDpt - totalSudah, 0);
@@ -409,6 +433,44 @@
       }, 'Mode Uji Coba Lokal');
     }
 
+    let showBelumDetailList = false;
+
+    function toggleBelumDetailList() {
+      showBelumDetailList = !showBelumDetailList;
+      const panel = document.getElementById('belum-detail-panel');
+      const btn = document.getElementById('btn-toggle-belum');
+      if (panel) panel.classList.toggle('hidden', !showBelumDetailList);
+      if (btn) btn.textContent = showBelumDetailList ? 'Sembunyikan Rincian Belum Milih' : 'Tampilkan Nama, No. Rumah & Jalan Belum Milih';
+    }
+
+    function buildBelumRincianFromWilayah(perWilayah, sudahSetFromSheet) {
+      const rows = [];
+      DAFTAR_WILAYAH.forEach(w => {
+        const listW = DPT_PER_WILAYAH[w] || [];
+        const wRow = (perWilayah || []).find(x => x.wilayah === w);
+        const rawBelumStr = wRow && typeof wRow.belumRumah === 'string' ? wRow.belumRumah : '';
+        const kodeDariSheet = new Set(
+          rawBelumStr === 'Lengkap ✓' || !rawBelumStr
+            ? []
+            : rawBelumStr.split(',').map(s => s.trim()).filter(Boolean)
+        );
+        const hasSheetBelumInfo = !!(wRow && Object.prototype.hasOwnProperty.call(wRow, 'belumRumah'));
+
+        listW.forEach(item => {
+          const parts = item.split(' — ');
+          const noRumah = (parts[0] || '').trim();
+          const nama = (parts[1] || item).trim();
+          const isBelum = hasSheetBelumInfo
+            ? kodeDariSheet.has(noRumah)
+            : (!sudahSetFromSheet.has(item) && !usedVotersSet.has(item) && !Object.prototype.hasOwnProperty.call(localVotes, item));
+          if (isBelum) {
+            rows.push({ nama, noRumah, jalan: w });
+          }
+        });
+      });
+      return rows;
+    }
+
     function applyPartisipasiData(part, updatedText) {
       document.getElementById('warga-updated').textContent = 'Update: ' + updatedText;
       document.getElementById('w-sudah').textContent = `${part.summary.sudahV2} / ${part.summary.totalDpt}`;
@@ -417,7 +479,45 @@
 
       const box = document.getElementById('warga-wilayah-cards');
       box.innerHTML = '';
-      part.perWilayah.forEach(row => {
+
+      // Tombol on-demand untuk menampilkan rincian Nama, No. Rumah & Jalan yang belum memilih
+      const actionWrap = document.createElement('div');
+      actionWrap.className = 'bg-white rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-2';
+      actionWrap.innerHTML = `
+        <div class="text-xs text-slate-600">
+          <span class="font-bold text-slate-800">Rincian Belum Milih:</span> Ditampilkan saat diklik saja.
+        </div>
+        <button id="btn-toggle-belum" onclick="toggleBelumDetailList()" class="text-xs bg-[#1B365D] hover:bg-blue-900 text-white px-3 py-1.5 rounded-lg font-bold shrink-0">
+          ${showBelumDetailList ? 'Sembunyikan Rincian Belum Milih' : 'Tampilkan Nama, No. Rumah & Jalan Belum Milih'}
+        </button>
+      `;
+      box.appendChild(actionWrap);
+
+      const belumRows = buildBelumRincianFromWilayah(part.perWilayah || [], new Set());
+      const detailPanel = document.createElement('div');
+      detailPanel.id = 'belum-detail-panel';
+      detailPanel.className = `${showBelumDetailList ? '' : 'hidden'} bg-white rounded-xl p-3.5 border border-slate-200 space-y-2`;
+      if (belumRows.length === 0) {
+        detailPanel.innerHTML = `<div class="text-xs font-semibold text-emerald-700">Semua pemilih sudah memilih ✓</div>`;
+      } else {
+        detailPanel.innerHTML = `
+          <div class="text-xs font-extrabold text-slate-900">Daftar Belum Memilih (${belumRows.length} Pemilih)</div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${belumRows.map(r => `
+              <div class="py-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-slate-900">${r.nama}</span>
+                  <span class="text-slate-500">• No. Rumah: <strong class="text-slate-700">${r.noRumah}</strong></span>
+                </div>
+                <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${r.jalan}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      box.appendChild(detailPanel);
+
+      (part.perWilayah || []).forEach(row => {
         const card = document.createElement('div');
         card.className = 'bg-white rounded-xl p-3.5 border border-slate-200 space-y-1';
         card.innerHTML = `
@@ -437,8 +537,9 @@
       msg.classList.add('hidden');
 
       if (!WEB_APP_URL) {
-        if (pin !== '202613') {
-          msg.textContent = 'PIN uji coba: 202613';
+        const LOCAL_PANITIA_PIN = '300416';
+        if (pin !== LOCAL_PANITIA_PIN) {
+          msg.textContent = 'PIN panitia tidak sesuai.';
           msg.classList.remove('hidden');
           return;
         }
