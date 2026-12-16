@@ -215,7 +215,7 @@
   </div>
 
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxt_k4O9hS1cUzGMl12CO-CqRxK5aPgHvGMieUAR9OSkwnVKE9B9BmsYBk2qT67dJJ5w/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYiE46AEqxXv4T6TD3GoCAYdzRDXY8f7sNQu8tQGZPBjwscD24T_KYY31CnuEOD5EtOg/exec";
     const LOCAL_PANITIA_PIN = "300416";
     let verifiedPanitiaPin = "";
 
@@ -302,6 +302,22 @@
       const normalized = normalizeDrivePhotoUrl(k.foto);
       if (normalized !== "") return normalized;
       return fallbackAvatarUrl(k);
+    }
+
+    async function callWebApp(payloadObj, fallbackParams) {
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payloadObj)
+        });
+        return await res.json();
+      } catch (postErr) {
+        if (!fallbackParams) throw postErr;
+        const qs = new URLSearchParams(fallbackParams).toString();
+        const getRes = await fetch(`${WEB_APP_URL}?${qs}`);
+        return await getRes.json();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -515,6 +531,7 @@
       const w = document.getElementById('sel-wilayah').value;
       const p = document.getElementById('sel-pemilih').value;
       const k = KANDIDAT_FINAL_TOP5[chosenIdx];
+      const catatan = document.getElementById('txt-catatan').value;
 
       if (usedVotersSet.has(p) || Object.prototype.hasOwnProperty.call(localVotes, p)) {
         showCustomAlert('Pemilih ini sudah tercatat mengirimkan suara (form hanya berlaku 1x input).');
@@ -536,17 +553,23 @@
       btn.textContent = 'Menyimpan...';
 
       try {
-        const res = await fetch(WEB_APP_URL, {
-          method: 'POST',
-          body: JSON.stringify({
+        const out = await callWebApp(
+          {
             wilayah: w,
             pemilih: p,
             pilihanFinal: k.sheetValue,
-            catatan: document.getElementById('txt-catatan').value,
+            catatan,
             oneTimeOnly: true
-          })
-        });
-        const out = await res.json();
+          },
+          {
+            action: 'vote',
+            wilayah: w,
+            pemilih: p,
+            pilihanFinal: k.sheetValue,
+            catatan
+          }
+        );
+
         if (out.ok) {
           markVoterUsed(p);
           document.getElementById('vote-confirm-box').classList.add('hidden');
@@ -771,14 +794,10 @@
       if (btnPanel) btnPanel.disabled = true;
 
       try {
-        const res = await fetch(WEB_APP_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'reset_trial',
-            pin: pin
-          })
-        });
-        const out = await res.json();
+        const out = await callWebApp(
+          { action: 'reset_trial', pin },
+          { action: 'reset_trial', pin }
+        );
         if (!out.ok) {
           const errText = out.error || 'PIN salah atau gagal reset data trial.';
           if (source === 'login') {
