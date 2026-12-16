@@ -27,13 +27,13 @@
 
     <div class="max-w-2xl mx-auto px-4 pb-3 grid grid-cols-3 gap-2">
       <button id="tab-btn-form" onclick="showSection('form')" class="nav-active py-2 px-2 rounded-lg text-xs font-extrabold transition">
-        1. Form Pilih
+1. Form Pilih
       </button>
       <button id="tab-btn-warga" onclick="showSection('warga')" class="nav-idle py-2 px-2 rounded-lg text-xs font-bold transition">
-        2. Belum & Progres
+2. Belum & Progres
       </button>
       <button id="tab-btn-panitia" onclick="showSection('panitia')" class="nav-idle py-2 px-2 rounded-lg text-xs font-bold transition">
-        3. Rekap Panitia
+3. Rekap Panitia
       </button>
     </div>
   </header>
@@ -41,7 +41,7 @@
   <main class="max-w-2xl mx-auto px-4 mt-4 space-y-4">
 
     <div id="sync-status" class="bg-blue-50 border border-blue-200 text-blue-950 rounded-xl p-3 text-xs leading-relaxed">
-      Menampilkan draf 5 calon sementara. Tempel URL Web App Google Apps Script ke <code>WEB_APP_URL</code> agar daftar calon, foto, biodata, visi-misi, dan suara otomatis sinkron dengan Google Sheets <strong>Database_Voting2_Final_RT013_Cluster_Nice</strong>.
+      Mode User Trial aktif: pastikan data suara lama di Google Sheets sudah dibersihkan. Tempel URL Web App ke <code>WEB_APP_URL</code> untuk sinkronisasi otomatis dengan <strong>Database_Voting2_Final_RT013_Cluster_Nice</strong>.
     </div>
 
     <!-- ========================================================= -->
@@ -127,9 +127,9 @@
         <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl font-extrabold">✓</div>
         <h2 class="text-base font-extrabold text-slate-900">Suara Berhasil Tercatat</h2>
         <p id="success-text" class="text-xs text-slate-600"></p>
-        <div class="pt-2 flex gap-2 justify-center">
+        <div class="pt-2 flex gap-2 justify-center flex-wrap">
           <button onclick="showSection('warga')" class="px-4 py-2.5 rounded-xl bg-[#1B365D] text-white text-xs font-bold">Lihat Daftar Belum Memilih</button>
-          
+          <button onclick="backToForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold">Kembali ke Form</button>
         </div>
       </div>
     </section>
@@ -142,7 +142,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-extrabold text-slate-900">Progres Voting 2 & Daftar Belum Memilih</h2>
-            <p id="warga-updated" class="text-[11px] text-slate-500">Mode Uji Coba Lokal</p>
+            <p id="warga-updated" class="text-[11px] text-slate-500">Mode User Trial Lokal</p>
           </div>
           <button onclick="syncAllFromSheet()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-bold">↻ Refresh</button>
         </div>
@@ -172,26 +172,35 @@
     <section id="sec-panitia" class="hidden space-y-4">
       <div id="panitia-login" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 text-center space-y-3">
         <h2 class="text-sm font-extrabold text-slate-900">Dashboard Panitia Voting 2</h2>
-        <p class="text-xs text-slate-500">Masukkan PIN Panitia untuk melihat rekap perolehan suara final dan sebaran asal jalan pemilihnya.</p>
+        <p class="text-xs text-slate-500">Masukkan PIN Panitia untuk melihat rekap perolehan suara final atau mereset data trial.</p>
         <div class="flex max-w-xs mx-auto gap-2">
           <input id="pin-input" type="password" inputmode="numeric" placeholder="Masukkan PIN Panitia" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold" />
           <button onclick="loadPanitiaData()" class="bg-[#1B365D] text-white px-4 py-2 rounded-xl text-xs font-bold">Masuk</button>
+        </div>
+        <div class="max-w-xs mx-auto">
+          <button id="btn-reset-login" onclick="resetTrialWithPin('login')" class="w-full py-2 px-3 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">
+            ↺ Reset Trial (Pakai PIN)
+          </button>
         </div>
         <p id="pin-msg" class="hidden text-xs text-rose-600 font-semibold"></p>
       </div>
 
       <div id="panitia-panel" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <h3 class="text-sm font-extrabold text-slate-900">Perolehan Suara & Sebaran Jalan Pemilih</h3>
-          <button onclick="loadPanitiaData()" class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg font-bold">↻ Refresh</button>
+          <div class="flex items-center gap-2">
+            <button id="btn-reset-panel" onclick="resetTrialWithPin('panel')" class="text-xs bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 px-2.5 py-1 rounded-lg font-extrabold">↺ Reset Trial</button>
+            <button onclick="loadPanitiaData()" class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg font-bold">↻ Refresh</button>
+          </div>
         </div>
+        <p id="panitia-status-msg" class="hidden text-xs text-emerald-700 font-semibold"></p>
         <div id="panitia-rekap-list" class="space-y-3"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- Custom Modal Dialog (Menggantikan showCustomAlert() bawaan browser agar tidak tampil domain GitHub) -->
+  <!-- Custom Modal Dialog -->
   <div id="custom-alert-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="closeCustomAlert()">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3.5" onclick="event.stopPropagation()">
       <div class="flex items-center gap-2.5">
@@ -208,8 +217,78 @@
   <script>
     // Tempel URL Web App Google Apps Script dari Database_Voting2_Final_RT013_Cluster_Nice di sini:
     const WEB_APP_URL = "";
+    const LOCAL_PANITIA_PIN = "300416";
+    let verifiedPanitiaPin = "";
 
-    let KANDIDAT_FINAL_TOP5 = [{"urut": 1, "sheetValue": "B-32 — Achmad Supardi", "nama": "Achmad Supardi", "blokRumah": "Blok B-32 • Nice 1 Barat", "foto": "", "biodata": "Dosen / Akademisi Ilmu Komunikasi & Koordinator Jalan Nice 1 Barat.", "visi": "Mewujudkan lingkungan RT-013 yang komunikatif, transparan, tertib administrasi, dan guyub antarwarga."}, {"urut": 2, "sheetValue": "E-12 — Romin ST", "nama": "Romin, S.T.", "blokRumah": "Blok E-12 • Nice 2 Barat", "foto": "", "biodata": "Sarjana Teknik (S.T.) & warga tetap RT-013 Cluster Nice.", "visi": "Menjaga keamanan, kenyamanan, dan pemeliharaan fasilitas lingkungan Cluster Nice secara berkelanjutan."}, {"urut": 3, "sheetValue": "D-15 — Billy Michael Warouw", "nama": "Billy Michael Warouw", "blokRumah": "Blok D-15 • Nice 1 Timur", "foto": "", "biodata": "Warga tetap RT-013 Cluster Nice.", "visi": "Mendorong kebersamaan warga serta koordinasi cepat dalam pelayanan dan keamanan cluster."}, {"urut": 4, "sheetValue": "D-33 / D-34 — Mula Prasetyawan S.", "nama": "Mula Prasetyawan Senja", "blokRumah": "Blok D-33 / D-34 • Nice 2 Barat", "foto": "", "biodata": "Profesional di bidang energi & gas bumi (PGN).", "visi": "Tata kelola lingkungan RT-013 yang profesional, akuntabel, ramah lingkungan, dan harmonis."}, {"urut": 5, "sheetValue": "E-31 — Didik Lukito", "nama": "Didik Lukito", "blokRumah": "Blok E-31 • Nice 3 Utara", "foto": "", "biodata": "Koordinator Jalan Nice 3 Utara & warga tetap RT-013 Cluster Nice.", "visi": "Memperkuat sinergi pengurus dan koordinator jalan demi lingkungan RT-013 yang aman dan bersih."}];
+    // Isi field `foto` dengan URL gambar publik masing-masing kandidat:
+    // 01 Achmad Supardi -> 1001511849.jpg
+    // 02 Billy Michael Warouw -> 1001512551.jpg
+    // 03 Didik Lukito -> 1001514333.jpg
+    // 04 Romin -> 1001511335.jpg
+    // 05 Ridwan Suhaili -> 1001514496.jpg
+    let KANDIDAT_FINAL_TOP5 = [
+      {
+        urut: 1,
+        sheetValue: "B-32 — Achmad Supardi",
+        nama: "Achmad Supardi",
+        panggilan: "SUPARDI",
+        blokRumah: "Blok B-32 • Nice 1 Barat",
+        foto: "",
+        fotoSourceFile: "1001511849.jpg",
+        biodata: "Panggilan: Supardi • Blok B-32 (Nice 1 Barat).",
+        visi: "\"Nice Selalu Nice\"",
+        misi: "Membantu Ketua RT terpilih"
+      },
+      {
+        urut: 2,
+        sheetValue: "D-15 — Billy Michael Warouw",
+        nama: "Billy Michael Warouw",
+        panggilan: "BINYO",
+        blokRumah: "Blok D-15 • Nice 1 Timur",
+        foto: "",
+        fotoSourceFile: "1001512551.jpg",
+        biodata: "Panggilan: Binyo • Blok D-15 (Nice 1 Timur).",
+        visi: "\"Nice selalu di hati\"",
+        misi: "Siap membantu pemenang nomor 1 hasil pemilihan RT"
+      },
+      {
+        urut: 3,
+        sheetValue: "E-31 — Didik Lukito",
+        nama: "Didik Lukito",
+        panggilan: "DIDIK",
+        blokRumah: "Blok E-31 • Nice 3 Utara",
+        foto: "",
+        fotoSourceFile: "1001514333.jpg",
+        biodata: "Panggilan: Didik • Blok E-31 (Nice 3 Utara).",
+        visi: "\"Bikin RT makin kempak, tetangga makin akrab, dan suasana makin asyik\"",
+        misi: "\"Kumpul, makan, jalan bareng, biar tetanggaan berasa persaudaraan.\""
+      },
+      {
+        urut: 4,
+        sheetValue: "E-12 — Romin ST",
+        nama: "Romin",
+        panggilan: "ROMIN",
+        blokRumah: "Blok E-12 • Nice 2 Barat",
+        foto: "",
+        fotoSourceFile: "1001511335.jpg",
+        biodata: "Panggilan: Romin • Blok E-12 (Nice 2 Barat).",
+        visi: "\"Menjadi subscriber warga Nice yang punya bakat seperti Menyanyi, Memasak dll\"",
+        misi: "Membantu balon No. 1/2 menjalani tugas RT"
+      },
+      {
+        urut: 5,
+        sheetValue: "G-3 — Ridwan Suhaili",
+        nama: "Ridwan Suhaili",
+        panggilan: "RIDWAN",
+        blokRumah: "Blok G-3 • Nice 4 & 5",
+        foto: "",
+        fotoSourceFile: "1001514496.jpg",
+        biodata: "Panggilan: Ridwan • Blok G-3 (Nice 4 & 5).",
+        visi: "\"Nice Guyub\"",
+        misi: "mendukung calon ketua RT no. 1 & 2"
+      }
+    ];
+
     const DPT_PER_WILAYAH = {"Nice 1 Barat": ["B-29 — John Henrikus Sihaloho", "B-30 — Taufik Budiarjo", "B-31 — Jimmy", "B-32 — Achmad Supardi", "B-33 — Arif Fitranugraha", "B-36 — Irul", "B-39 — Untung W.", "D-01 — Ismail", "D-02 — Ridwan Koswara", "D-03 — Farras Ghanikagi", "D-05 — Larasati", "D-06 — Adang", "D-07 — Susan", "D-08 — Rokhinul Huda", "D-09 — Dwi Handoko", "D-10 — Yuliska"], "Nice 1 Timur": ["A-19 / A-20 — Isbat", "A-21 — Priyanto", "A-25 — Didik Setiadi", "A-28 — Busman Temasila", "A-30 — Lisa", "A-32 — William", "A-33 — Yusra", "A-34 — Nilsen Ang", "D-15 — Billy Michael Warouw", "D-17 — Jaro Sinaga", "D-18 — Lerisma", "D-19 — Andrea Silvan Resha", "D-29 — Bambang Triwidido"], "Nice 2 Barat": ["D-32 — Ali Indra", "D-33 / D-34 — Mula Prasetyawan S.", "D-36 — Edi Hudiata", "D-37 — Edo", "D-40 — Yamin Yuliawan", "E-2 — Jaka Sutrisna", "E-3 — Alexander Prayogo", "E-6 — Basori", "E-7 — Saenal Mas'udi", "E-8 — Deny Nur Irawan", "E-9 — Chikasya", "E-11 — Khoyrul Huda", "E-12 — Romin ST"], "Nice 2 Timur": ["D-25 — Oppie", "D-27 — Yogi Herdiansyah", "D-28 — Nurhadi", "D-29 — Gunawan", "D-31 — Arief Kurniawan", "E-15 — Furqon", "E-16 / E-17 — Herroadi", "E-19 — Lutfi", "E-20 — Sodikin", "E-22 — Dian Wahyu", "E-23 — Suhendra", "E-25 — Wanto Hernawan"], "Nice 3 Utara": ["E-27 — Muhammad Ridwan Siregar", "E-29 — Freddy Siregar", "E-31 — Didik Lukito", "E-32 — Bowo", "E-33 — Syaukani", "E-35 — I J Rahmat Satyawan", "E-38 — Budi Sanyoto", "E-39 — Yulius Sigit Purnama Adhi", "E-40 — Welly", "E-41 — Endang Kumolosasi", "E-42 — Brian", "E-45 — Achmad Saepudin", "E-46 — Mochammad Soleh"], "Nice 3 Selatan": ["F-2 — Yana Suzana", "F-3 — Rasyid Ridla Siregar", "F-5 — Rismana", "F-6 — Aulia Primuharsyah", "F-7 — Alki Uasi Harya", "F-8 — Budiman", "F-9 — R. Dheny Mitrakusuma", "F-12 — Yustinus Asmara Wijayanta", "F-15 — Antonius Gama Suryajati", "F-18 — Wijanarko Heru Marsanto", "F-20 — Purnomo"], "Nice 4 & 5": ["F-21 / F-22 — Nurchaidir", "F-23 — Euis Endah Dahlia", "F-25 — Aan Anjas Ferdiansyah", "F-27 / F-28 — Nurhakim Ahmad", "F-29 — Tatang Warsito", "F-31 — Saiful Anam", "F-35 — Hendro Maryoto", "F-37 — Mira Heriyanto", "F-38 — Indra Hermawan", "F-39 — Agusmanto", "F-40 — Untung Uzaelani", "G-1 — Ali Tisnaya Tirta", "G-3 — Ridwan Suhaili", "G-5 — Yohanes Saroyo", "G-7 — Sinung Haryono", "G-8 / G-9 — Ferry", "G-11 — Singgih Setyo Budi", "G-15 — Mahdum Rozaq Umardani", "G-18 — Dika Permana Putra"], "Nice Extension": ["B-01 — Wahyu Ratnaning Tyas", "B-03 / B-05 — Afdely Sidqy", "B-06 — Lucfi Djatmeko", "B-07 — Imanta Ginting", "B-08 — Yani Koerniawan", "C-16 — Arief Rachmat", "C-18 — Ferry Daniel", "C-19 — Catur Raharjo", "C-20 — Moechalifah", "C-21 — David Suhendra", "C-22 — Mohammad Resha Khambali", "C-23 — Friend Manurung"], "Nice Luar Barat": ["B-12 — Ary Saktiawan", "B-18 — Lestari", "B-19 — Paul Yuniar", "B-23 — Raden Panji Eko Basuki Nugroho", "B-25 — Eri", "B-26 — Arman"], "Nice Luar Timur": ["A-02 — Heru Kristanoko", "A-03 — Ir. Rodrick RM Pangaribuan", "A-05 — Zulkarnaen", "A-06 — Aldy A. Masie", "A-07 — Muhammad Zakaria", "A-09 / A-10 — Joyce", "A-15 — Asmarianto", "A-16 — Paul Andow"]};
     const DAFTAR_WILAYAH = Object.keys(DPT_PER_WILAYAH);
 
@@ -218,7 +297,7 @@
 
     function avatarSrc(k) {
       if (k.foto && k.foto.trim() !== "") return k.foto.trim();
-      const label = encodeURIComponent(k.nama.slice(0, 18));
+      const label = encodeURIComponent((k.panggilan || k.nama).slice(0, 18));
       return `https://ui-avatars.com/api/?name=${label}&background=1B365D&color=ffffff&size=128&bold=true`;
     }
 
@@ -311,10 +390,12 @@
       wrap.innerHTML = '';
       KANDIDAT_FINAL_TOP5.forEach((k, idx) => {
         const active = chosenIdx === idx;
-        const bioHtml = k.biodata ? `<div><strong class="text-slate-700">Profil:</strong> ${k.biodata}</div>` : '';
-        const visiHtml = k.visi ? `<div><strong class="text-slate-700">Visi & Misi:</strong> ${k.visi}</div>` : '';
-        const detailBlock = (bioHtml || visiHtml)
-          ? `<div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600 space-y-1">${bioHtml}${visiHtml}</div>`
+        const noLabel = String(k.urut).padStart(2, '0');
+        const panggilanHtml = k.panggilan ? `<span class="text-[11px] font-bold text-slate-500">• Panggilan: ${k.panggilan}</span>` : '';
+        const visiHtml = k.visi ? `<div><strong class="text-slate-700">Visi:</strong> ${k.visi}</div>` : '';
+        const misiHtml = k.misi ? `<div><strong class="text-slate-700">Misi:</strong> ${k.misi}</div>` : '';
+        const detailBlock = (visiHtml || misiHtml)
+          ? `<div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600 space-y-1">${visiHtml}${misiHtml}</div>`
           : '';
 
         const el = document.createElement('div');
@@ -324,9 +405,12 @@
           <div class="flex items-start gap-3.5">
             <img src="${avatarSrc(k)}" alt="${k.nama}" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0 bg-slate-100" />
             <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-[#1B365D] text-white">No. Urut ${k.urut}</span>
-                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">${active ? '✓ Terpilih' : 'Pilih'}</span>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-[#1B365D] text-white">No. ${noLabel}</span>
+                  ${panggilanHtml}
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">${active ? '✓ Terpilih' : 'Pilih'}</span>
               </div>
               <div class="text-sm font-extrabold text-slate-900 mt-1">${k.nama}</div>
               <div class="text-[11px] font-semibold text-[#1B365D]">${k.blokRumah}</div>
@@ -353,13 +437,29 @@
       document.getElementById('c-wilayah').textContent = w;
       document.getElementById('c-pemilih').textContent = p;
       document.getElementById('c-foto').src = avatarSrc(k);
-      document.getElementById('c-urut').textContent = `No. Urut ${k.urut}`;
+      document.getElementById('c-urut').textContent = `No. ${String(k.urut).padStart(2, '0')} • ${k.panggilan || k.nama}`;
       document.getElementById('c-nama').textContent = k.nama;
       document.getElementById('c-meta').textContent = k.blokRumah;
 
       document.getElementById('vote-form-box').classList.add('hidden');
       document.getElementById('vote-confirm-box').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormInputs() {
+      chosenIdx = null;
+      const selW = document.getElementById('sel-wilayah');
+      const selP = document.getElementById('sel-pemilih');
+      const txtC = document.getElementById('txt-catatan');
+      if (selW) selW.value = '';
+      if (selP) {
+        selP.value = '';
+        selP.disabled = true;
+        selP.className = 'w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-slate-100 text-slate-500';
+        selP.innerHTML = '<option value="">-- Pilih Jalan Terlebih Dahulu --</option>';
+      }
+      if (txtC) txtC.value = '';
+      renderCards();
     }
 
     function backToForm() {
@@ -382,6 +482,14 @@
       } catch (e) {}
     }
 
+    function clearLocalTrialStorage() {
+      localVotes = {};
+      usedVotersSet = new Set();
+      try {
+        localStorage.removeItem(USED_VOTERS_KEY);
+      } catch (e) {}
+    }
+
     async function sendVote() {
       const w = document.getElementById('sel-wilayah').value;
       const p = document.getElementById('sel-pemilih').value;
@@ -397,7 +505,7 @@
         markVoterUsed(p);
         document.getElementById('vote-confirm-box').classList.add('hidden');
         document.getElementById('vote-success-box').classList.remove('hidden');
-        document.getElementById('success-text').textContent = `Suara uji coba lokal tersimpan (1x input) untuk ${p} (${w}) → ${k.sheetValue}.`;
+        document.getElementById('success-text').textContent = `Suara trial lokal tersimpan (1x input) untuk ${p} (${w}) → ${k.sheetValue}.`;
         renderLocalWargaProgress();
         return;
       }
@@ -457,7 +565,7 @@
       applyPartisipasiData({
         summary: { totalDpt, sudahV2: totalSudah, belumV2: totalBelum, persenV2: pct },
         perWilayah
-      }, 'Mode Uji Coba Lokal');
+      }, 'Mode User Trial Lokal');
     }
 
     let showBelumDetailList = false;
@@ -507,7 +615,6 @@
       const box = document.getElementById('warga-wilayah-cards');
       box.innerHTML = '';
 
-      // Tombol on-demand untuk menampilkan rincian Nama, No. Rumah & Jalan yang belum memilih
       const actionWrap = document.createElement('div');
       actionWrap.className = 'bg-white rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-2';
       actionWrap.innerHTML = `
@@ -559,17 +666,23 @@
     }
 
     async function loadPanitiaData() {
-      const pin = document.getElementById('pin-input').value;
+      const pin = (document.getElementById('pin-input').value || '').trim();
       const msg = document.getElementById('pin-msg');
       msg.classList.add('hidden');
 
+      if (!pin) {
+        msg.textContent = 'Masukkan PIN panitia terlebih dahulu.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
       if (!WEB_APP_URL) {
-        const LOCAL_PANITIA_PIN = '300416';
         if (pin !== LOCAL_PANITIA_PIN) {
           msg.textContent = 'PIN panitia tidak sesuai.';
           msg.classList.remove('hidden');
           return;
         }
+        verifiedPanitiaPin = pin;
         const rekap = {};
         const sebaran = {};
         Object.values(localVotes).forEach(v => {
@@ -589,10 +702,89 @@
           msg.classList.remove('hidden');
           return;
         }
+        verifiedPanitiaPin = pin;
         renderPanitiaList((out.panitia && out.panitia.rekapKandidat) || {}, (out.panitia && out.panitia.sebaranJalan) || {});
       } catch (err) {
         msg.textContent = 'Gagal memuat: ' + err.message;
         msg.classList.remove('hidden');
+      }
+    }
+
+    async function resetTrialWithPin(source) {
+      const pinInput = (document.getElementById('pin-input').value || '').trim();
+      const pin = source === 'panel' ? (pinInput || verifiedPanitiaPin) : pinInput;
+      const msg = document.getElementById('pin-msg');
+      const statusMsg = document.getElementById('panitia-status-msg');
+      msg.classList.add('hidden');
+      if (statusMsg) statusMsg.classList.add('hidden');
+
+      if (!pin) {
+        msg.textContent = 'Masukkan PIN panitia untuk melakukan Reset Trial.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      if (!WEB_APP_URL) {
+        if (pin !== LOCAL_PANITIA_PIN) {
+          msg.textContent = 'PIN panitia tidak sesuai. Reset Trial dibatalkan.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        verifiedPanitiaPin = pin;
+        clearLocalTrialStorage();
+        resetFormInputs();
+        backToForm();
+        renderLocalWargaProgress();
+        renderPanitiaList({}, {});
+        if (statusMsg) {
+          statusMsg.textContent = 'Data trial lokal & daftar pemilih terpakai berhasil direset.';
+          statusMsg.classList.remove('hidden');
+        }
+        showCustomAlert('Data trial lokal telah direset ke 0 suara. Siap untuk uji coba ulang.', 'Reset Trial Berhasil');
+        return;
+      }
+
+      const btnLogin = document.getElementById('btn-reset-login');
+      const btnPanel = document.getElementById('btn-reset-panel');
+      if (btnLogin) btnLogin.disabled = true;
+      if (btnPanel) btnPanel.disabled = true;
+
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'reset_trial',
+            pin: pin
+          })
+        });
+        const out = await res.json();
+        if (!out.ok) {
+          const errText = out.error || 'PIN salah atau gagal reset data trial.';
+          if (source === 'login') {
+            msg.textContent = errText;
+            msg.classList.remove('hidden');
+          } else {
+            showCustomAlert(errText, 'Gagal Reset Trial');
+          }
+          return;
+        }
+
+        verifiedPanitiaPin = pin;
+        clearLocalTrialStorage();
+        resetFormInputs();
+        backToForm();
+        renderPanitiaList({}, {});
+        await syncAllFromSheet();
+        if (statusMsg) {
+          statusMsg.textContent = out.message || 'Data trial berhasil direset.';
+          statusMsg.classList.remove('hidden');
+        }
+        showCustomAlert(out.message || 'Data trial berhasil direset.', 'Reset Trial Berhasil');
+      } catch (err) {
+        showCustomAlert('Gagal memproses reset trial: ' + err.message, 'Error Koneksi');
+      } finally {
+        if (btnLogin) btnLogin.disabled = false;
+        if (btnPanel) btnPanel.disabled = false;
       }
     }
 
