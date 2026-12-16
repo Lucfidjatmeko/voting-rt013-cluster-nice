@@ -1,3 +1,24 @@
+{
+        urut: 3,
+        sheetValue: "E-31 — Didik Lukito",
+        nama: "Didik Lukito",
+        panggilan: "DIDIK",
+        blokRumah: "Blok E-31 • Nice 3 Utara",
+        foto: "https://lh3.googleusercontent.com/d/1qgAYD1edE6G2xjHhYrYLjyZvBy-_97aN",
+        biodata: "Pati, 01 Nov 1986 • 40 th • Warga RT 013 Sudah 7 tahun • Otomotif manufacture",
+        visi: "\"Bikin RT makin kompak, tetangga makin akrab, dan suasana makin asyik\"",
+        misi: `• Ada acara, ramai-ramai kita datang!
+• Sesekali kumpul, makan bareng, jalan bareng.
+• Bikin momen seru bareng keluarga, biar tetanggaan berasa persaudaraan.`
+      },
+```[cite: 10]
+
+---
+
+### 2. Kode HTML Lengkap Terbaru
+Berikut file HTML lengkap yang sudah memuat data Didik Lukito sesuai poster[cite: 10], *render* baris menurun (`\n` → `<br>`), URL Web App terbaru (`/exec`), 5 foto Google Drive (`[lh3.googleusercontent.com/d/](https://lh3.googleusercontent.com/d/)...`), dan fallback `POST` → `GET`:
+
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -249,9 +270,11 @@
         panggilan: "DIDIK",
         blokRumah: "Blok E-31 • Nice 3 Utara",
         foto: "https://lh3.googleusercontent.com/d/1qgAYD1edE6G2xjHhYrYLjyZvBy-_97aN",
-        biodata: "Panggilan: Didik • Blok E-31 (Nice 3 Utara).",
-        visi: "\"Bikin RT makin kempak, tetangga makin akrab, dan suasana makin asyik\"",
-        misi: "\"Kumpul, makan, jalan bareng, biar tetanggaan berasa persaudaraan.\""
+        biodata: "Pati, 01 Nov 1986 • 40 th • Warga RT 013 Sudah 7 tahun • Otomotif manufacture",
+        visi: "\"Bikin RT makin kompak, tetangga makin akrab, dan suasana makin asyik\"",
+        misi: `• Ada acara, ramai-ramai kita datang!
+• Sesekali kumpul, makan bareng, jalan bareng.
+• Bikin momen seru bareng keluarga, biar tetanggaan berasa persaudaraan.`
       },
       {
         urut: 4,
@@ -427,10 +450,13 @@
         const active = chosenIdx === idx;
         const noLabel = String(k.urut).padStart(2, '0');
         const panggilanHtml = k.panggilan ? `<span class="text-[11px] font-bold text-slate-500">• Panggilan: ${k.panggilan}</span>` : '';
-        const visiHtml = k.visi ? `<div><strong class="text-slate-700">Visi:</strong> ${k.visi}</div>` : '';
-        const misiHtml = k.misi ? `<div><strong class="text-slate-700">Misi:</strong> ${k.misi}</div>` : '';
+        const bioHtml = k.biodata ? `<div class="text-[11px] text-slate-500 mt-0.5">${k.biodata}</div>` : '';
+        const visiText = k.visi ? k.visi.replace(/\n/g, '<br>') : '';
+        const misiText = k.misi ? k.misi.replace(/\n/g, '<br>') : '';
+        const visiHtml = visiText ? `<div><strong class="text-slate-700">Visi:</strong> ${visiText}</div>` : '';
+        const misiHtml = misiText ? `<div><strong class="text-slate-700">Misi:</strong><div class="mt-0.5 pl-1">${misiText}</div></div>` : '';
         const detailBlock = (visiHtml || misiHtml)
-          ? `<div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600 space-y-1">${visiHtml}${misiHtml}</div>`
+          ? `<div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600 space-y-1.5">${visiHtml}${misiHtml}</div>`
           : '';
 
         const el = document.createElement('div');
@@ -449,6 +475,7 @@
               </div>
               <div class="text-sm font-extrabold text-slate-900 mt-1">${k.nama}</div>
               <div class="text-[11px] font-semibold text-[#1B365D]">${k.blokRumah}</div>
+              ${bioHtml}
             </div>
           </div>
           ${detailBlock}
@@ -860,3 +887,6 @@
   </script>
 </body>
 </html>
+```[cite: 10]
+
+Silakan unggah ke GitHub Pages (`index.html`) lalu buka halaman dan tekan **Ctrl + F5**. Jika ingin meng-update poster/profil kandidat nomor lain (`01`, `02`, `04`, atau `05`) dengan format serupa, silakan kirimkan saja gambarnya.
