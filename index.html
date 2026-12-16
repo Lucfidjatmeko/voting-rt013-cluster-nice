@@ -3,11 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voting Tahap 2 (Final) • Ketua RT-013 Cluster Nice</title><!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Voting Tahap 2 (Final) • Ketua RT-013 Cluster Nice</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -388,278 +383,461 @@
       }
     }
 
-    function update
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
-    .nav-active { background-color: #ffffff; color: #1B365D; }
-    .nav-idle { background-color: rgba(255,255,255,0.14); color: #e2e8f0; }
-  </style>
-</head>
-<body class="text-slate-800 antialiased pb-14">
+    function updatePemilihDropdown() {
+      const w = document.getElementById('sel-wilayah').value;
+      const selP = document.getElementById('sel-pemilih');
+      selP.innerHTML = '';
+      if (!w) {
+        selP.disabled = true;
+        selP.className = 'w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-slate-100 text-slate-500';
+        selP.innerHTML = '<option value="">-- Pilih Jalan Terlebih Dahulu --</option>';
+        return;
+      }
+      selP.disabled = false;
+      selP.className = 'w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-white text-slate-900';
+      selP.innerHTML = '<option value="">-- Pilih No. Rumah & Nama --</option>';
+      DPT_PER_WILAYAH[w].forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item;
+        opt.textContent = item;
+        selP.appendChild(opt);
+      });
+    }
 
-  <!-- Header -->
-  <header class="bg-[#1B365D] text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
-      <div>
-        <div class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Pemilihan Final • Tahap 2</div>
-        <h1 class="text-lg font-extrabold leading-tight">Ketua RT-013 Cluster Nice</h1>
-      </div>
-      <span class="text-xs bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 px-2.5 py-1 rounded-full font-semibold">1 KK = 1 Suara</span>
-    </div>
+    function renderCards() {
+      const wrap = document.getElementById('candidate-cards');
+      wrap.innerHTML = '';
+      KANDIDAT_FINAL_TOP5.forEach((k, idx) => {
+        const active = chosenIdx === idx;
+        const noLabel = String(k.urut).padStart(2, '0');
+        const panggilanHtml = k.panggilan ? `<span class="text-[11px] font-bold text-slate-500">• Panggilan: ${k.panggilan}</span>` : '';
+        const visiHtml = k.visi ? `<div><strong class="text-slate-700">Visi:</strong> ${k.visi}</div>` : '';
+        const misiHtml = k.misi ? `<div><strong class="text-slate-700">Misi:</strong> ${k.misi}</div>` : '';
+        const detailBlock = (visiHtml || misiHtml)
+          ? `<div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600 space-y-1">${visiHtml}${misiHtml}</div>`
+          : '';
 
-    <div class="max-w-2xl mx-auto px-4 pb-3 grid grid-cols-3 gap-2">
-      <button id="tab-btn-form" onclick="showSection('form')" class="nav-active py-2 px-2 rounded-lg text-xs font-extrabold transition">
-1. Form Pilih
-      </button>
-      <button id="tab-btn-warga" onclick="showSection('warga')" class="nav-idle py-2 px-2 rounded-lg text-xs font-bold transition">
-2. Belum & Progres
-      </button>
-      <button id="tab-btn-panitia" onclick="showSection('panitia')" class="nav-idle py-2 px-2 rounded-lg text-xs font-bold transition">
-3. Rekap Panitia
-      </button>
-    </div>
-  </header>
-
-  <main class="max-w-2xl mx-auto px-4 mt-4 space-y-4">
-
-    <div id="sync-status" class="bg-blue-50 border border-blue-200 text-blue-950 rounded-xl p-3 text-xs leading-relaxed">
-      Menghubungkan ke Google Sheets <strong>Database_Voting2_Final_RT013_Cluster_Nice</strong>...
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- 1. FORM VOTING 2 (JALAN -> NAMA -> 5 KARTU + KONFIRMASI) -->
-    <!-- ========================================================= -->
-    <section id="sec-form" class="space-y-4">
-      <div id="vote-form-box" class="space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
-          <h2 class="text-sm font-extrabold text-[#1B365D] border-b border-slate-100 pb-2">Identitas Pemilih Sah (123 DPT)</h2>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">1. Pilih Jalan / Wilayah</label>
-            <select id="sel-wilayah" onchange="updatePemilihDropdown()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-white">
-              <option value="">-- Pilih Jalan / Wilayah --</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">2. Pilih Nomor Rumah & Nama Pemilih</label>
-            <select id="sel-pemilih" disabled class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-slate-100 text-slate-500">
-              <option value="">-- Pilih Jalan Terlebih Dahulu --</option>
-            </select>
-            <p class="text-[11px] text-slate-500 mt-1.5">Form berlaku <strong>1x input saja</strong> untuk setiap pemilih sah—mohon periksa kembali pilihan Anda sebelum dikirim.</p>
-          </div>
-        </div>
-
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-sm font-extrabold text-slate-900">3. Pilih 1 Kandidat Ketua RT Final (Top 5)</h2>
-            <span class="text-[11px] text-slate-500">Klik kartu calon</span>
-          </div>
-          <div id="candidate-cards" class="space-y-3"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Harapan untuk Ketua RT Terpilih (Opsional)</label>
-          <input id="txt-catatan" type="text" placeholder="Tulis masukan singkat bila ada..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-        </div>
-
-        <button onclick="showConfirmScreen()" class="w-full bg-[#1B365D] hover:bg-blue-900 text-white font-extrabold py-3.5 rounded-2xl shadow-md text-sm transition">
-          Tinjau & Konfirmasi Pilihan →
-        </button>
-      </div>
-
-      <!-- Layar Konfirmasi Sebelum Kirim -->
-      <div id="vote-confirm-box" class="hidden bg-white rounded-2xl p-5 shadow-md border-2 border-[#1B365D] space-y-4">
-        <div>
-          <span class="text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Konfirmasi Akhir</span>
-          <h2 class="text-base font-extrabold text-slate-900 mt-1.5">Pastikan Pilihan Bapak/Ibu Sudah Sesuai</h2>
-        </div>
-
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Jalan / Wilayah:</span>
-            <span id="c-wilayah" class="font-bold text-slate-900"></span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Pemilih Sah:</span>
-            <span id="c-pemilih" class="font-bold text-slate-900"></span>
-          </div>
-          <div class="border-t border-slate-200 pt-2.5 flex items-center gap-3">
-            <img id="c-foto" src="" alt="Foto Kandidat" class="w-12 h-12 rounded-full object-cover object-top border border-slate-200 bg-slate-100" />
-            <div>
-              <div id="c-urut" class="text-[10px] font-extrabold text-[#1B365D] uppercase"></div>
-              <div id="c-nama" class="text-sm font-extrabold text-slate-900"></div>
-              <div id="c-meta" class="text-[11px] text-slate-500"></div>
+        const el = document.createElement('div');
+        el.onclick = () => { chosenIdx = idx; renderCards(); };
+        el.className = `cursor-pointer rounded-2xl p-4 bg-white border-2 shadow-sm transition ${active ? 'border-[#1B365D] bg-blue-50/40' : 'border-slate-200 hover:border-slate-300'}`;
+        el.innerHTML = `
+          <div class="flex items-start gap-3.5">
+            <img src="${avatarSrc(k)}" onerror="this.onerror=null;this.src='${fallbackAvatarUrl(k)}'" alt="${k.nama}" class="w-16 h-16 rounded-2xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-[#1B365D] text-white">No. ${noLabel}</span>
+                  ${panggilanHtml}
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">${active ? '✓ Terpilih' : 'Pilih'}</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900 mt-1">${k.nama}</div>
+              <div class="text-[11px] font-semibold text-[#1B365D]">${k.blokRumah}</div>
             </div>
           </div>
-        </div>
+          ${detailBlock}
+        `;
+        wrap.appendChild(el);
+      });
+    }
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="backToForm()" class="py-3 rounded-xl border border-slate-300 font-bold text-xs text-slate-700 bg-white">
-            ← Kembali Ubah
-          </button>
-          <button id="btn-kirim-suara" onclick="sendVote()" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-extrabold text-xs text-white shadow">
-            ✓ Kirim Suara Sah
-          </button>
-        </div>
-      </div>
-
-      <!-- Layar Sukses -->
-      <div id="vote-success-box" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-emerald-200 text-center space-y-3">
-        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl font-extrabold">✓</div>
-        <h2 class="text-base font-extrabold text-slate-900">Suara Berhasil Tercatat</h2>
-        <p id="success-text" class="text-xs text-slate-600"></p>
-        <div class="pt-2 flex gap-2 justify-center flex-wrap">
-          <button onclick="showSection('warga')" class="px-4 py-2.5 rounded-xl bg-[#1B365D] text-white text-xs font-bold">Lihat Daftar Belum Memilih</button>
-          <button onclick="backToForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold">Kembali ke Form</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- 2. PARTISIPASI & DAFTAR PEMILIH YANG BELUM MEMILIH        -->
-    <!-- ========================================================= -->
-    <section id="sec-warga" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-extrabold text-slate-900">Progres Voting 2 & Daftar Belum Memilih</h2>
-            <p id="warga-updated" class="text-[11px] text-slate-500">Memuat data...</p>
-          </div>
-          <button onclick="syncAllFromSheet()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-bold">↻ Refresh</button>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-            <div class="text-[10px] font-bold text-emerald-800">SUDAH V2</div>
-            <div id="w-sudah" class="text-base font-extrabold text-emerald-900 mt-0.5">0 / 123</div>
-          </div>
-          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
-            <div class="text-[10px] font-bold text-rose-800">BELUM V2</div>
-            <div id="w-belum" class="text-base font-extrabold text-rose-900 mt-0.5">123 KK</div>
-          </div>
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-            <div class="text-[10px] font-bold text-amber-800">PERSENTASE</div>
-            <div id="w-persen" class="text-base font-extrabold text-amber-900 mt-0.5">0.0%</div>
-          </div>
-        </div>
-      </div>
-
-      <div id="warga-wilayah-cards" class="space-y-2.5"></div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- 3. REKAP PANITIA (SUARA PER CALON + SEBARAN ASAL JALAN)   -->
-    <!-- ========================================================= -->
-    <section id="sec-panitia" class="hidden space-y-4">
-      <div id="panitia-login" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 text-center space-y-3">
-        <h2 class="text-sm font-extrabold text-slate-900">Dashboard Panitia Voting 2</h2>
-        <p class="text-xs text-slate-500">Masukkan PIN Panitia untuk melihat rekap perolehan suara final atau mereset data trial.</p>
-        <div class="flex max-w-xs mx-auto gap-2">
-          <input id="pin-input" type="password" inputmode="numeric" placeholder="Masukkan PIN Panitia" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-center font-bold" />
-          <button onclick="loadPanitiaData()" class="bg-[#1B365D] text-white px-4 py-2 rounded-xl text-xs font-bold">Masuk</button>
-        </div>
-        <div class="max-w-xs mx-auto">
-          <button id="btn-reset-login" onclick="resetTrialWithPin('login')" class="w-full py-2 px-3 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">
-            ↺ Reset Trial (Pakai PIN)
-          </button>
-        </div>
-        <p id="pin-msg" class="hidden text-xs text-rose-600 font-semibold"></p>
-      </div>
-
-      <div id="panitia-panel" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h3 class="text-sm font-extrabold text-slate-900">Perolehan Suara & Sebaran Jalan Pemilih</h3>
-          <div class="flex items-center gap-2">
-            <button id="btn-reset-panel" onclick="resetTrialWithPin('panel')" class="text-xs bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 px-2.5 py-1 rounded-lg font-extrabold">↺ Reset Trial</button>
-            <button onclick="loadPanitiaData()" class="text-xs bg-slate-100 px-2.5 py-1 rounded-lg font-bold">↻ Refresh</button>
-          </div>
-        </div>
-        <p id="panitia-status-msg" class="hidden text-xs text-emerald-700 font-semibold"></p>
-        <div id="panitia-rekap-list" class="space-y-3"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Custom Modal Dialog -->
-  <div id="custom-alert-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="closeCustomAlert()">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3.5" onclick="event.stopPropagation()">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-sm shrink-0">!</div>
-        <h3 id="custom-alert-title" class="text-sm font-extrabold text-slate-900">Informasi Panitia RT-013</h3>
-      </div>
-      <p id="custom-alert-msg" class="text-xs text-slate-700 leading-relaxed"></p>
-      <div class="pt-1 flex justify-end">
-        <button onclick="closeCustomAlert()" class="px-5 py-2 rounded-xl bg-[#1B365D] hover:bg-blue-900 text-white text-xs font-extrabold transition">OK</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxt_k4O9hS1cUzGMl12CO-CqRxK5aPgHvGMieUAR9OSkwnVKE9B9BmsYBk2qT67dJJ5w/exec";
-    const LOCAL_PANITIA_PIN = "300416";
-    let verifiedPanitiaPin = "";
-
-    let KANDIDAT_FINAL_TOP5 = [
-      {
-        urut: 1,
-        sheetValue: "B-32 — Achmad Supardi",
-        nama: "Achmad Supardi",
-        panggilan: "SUPARDI",
-        blokRumah: "Blok B-32 • Nice 1 Barat",
-        foto: "https://lh3.googleusercontent.com/d/1xSBeoN5HGlCqEG6JOCoz582MCYZGaXDt",
-        biodata: "Panggilan: Supardi • Blok B-32 (Nice 1 Barat).",
-        visi: "\"Nice Selalu Nice\"",
-        misi: "Membantu Ketua RT terpilih"
-      },
-      {
-        urut: 2,
-        sheetValue: "D-15 — Billy Michael Warouw",
-        nama: "Billy Michael Warouw",
-        panggilan: "BINYO",
-        blokRumah: "Blok D-15 • Nice 1 Timur",
-        foto: "https://lh3.googleusercontent.com/d/1cOWdUJgAxKpC8BirYN73IffBidIp_FSk",
-        biodata: "Panggilan: Binyo • Blok D-15 (Nice 1 Timur).",
-        visi: "\"Nice selalu di hati\"",
-        misi: "Siap membantu pemenang nomor 1 hasil pemilihan RT"
-      },
-      {
-        urut: 3,
-        sheetValue: "E-31 — Didik Lukito",
-        nama: "Didik Lukito",
-        panggilan: "DIDIK",
-        blokRumah: "Blok E-31 • Nice 3 Utara",
-        foto: "https://lh3.googleusercontent.com/d/1qgAYD1edE6G2xjHhYrYLjyZvBy-_97aN",
-        biodata: "Panggilan: Didik • Blok E-31 (Nice 3 Utara).",
-        visi: "\"Bikin RT makin kempak, tetangga makin akrab, dan suasana makin asyik\"",
-        misi: "\"Kumpul, makan, jalan bareng, biar tetanggaan berasa persaudaraan.\""
-      },
-      {
-        urut: 4,
-        sheetValue: "E-12 — Romin ST",
-        nama: "Romin",
-        panggilan: "ROMIN",
-        blokRumah: "Blok E-12 • Nice 2 Barat",
-        foto: "https://lh3.googleusercontent.com/d/1DxE_5mlhEXyRkJoiGGDCwus_EpQculfx",
-        biodata: "Panggilan: Romin • Blok E-12 (Nice 2 Barat).",
-        visi: "\"Menjadi subscriber warga Nice yang punya bakat seperti Menyanyi, Memasak dll\"",
-        misi: "Membantu balon No. 1/2 menjalani tugas RT"
-      },
-      {
-        urut: 5,
-        sheetValue: "G-3 — Ridwan Suhaili",
-        nama: "Ridwan Suhaili",
-        panggilan: "RIDWAN",
-        blokRumah: "Blok G-3 • Nice 4 & 5",
-        foto: "https://lh3.googleusercontent.com/d/1a2Bsnlry7wxPbDJCQM2b1__U35cmb4OX",
-        biodata: "Panggilan: Ridwan • Blok G-3 (Nice 4 & 5).",
-        visi: "\"Nice Guyub\"",
-        misi: "mendukung calon ketua RT no. 1 & 2"
+    function showConfirmScreen() {
+      const w = document.getElementById('sel-wilayah').value;
+      const p = document.getElementById('sel-pemilih').value;
+      if (!w || !p) {
+        showCustomAlert('Pilih Jalan/Wilayah dan No. Rumah & Nama terlebih dahulu.');
+        return;
       }
-    ];
+      if (chosenIdx === null) {
+        showCustomAlert('Pilih 1 Kandidat Ketua RT Final terlebih dahulu.');
+        return;
+      }
+      const k = KANDIDAT_FINAL_TOP5[chosenIdx];
+      document.getElementById('c-wilayah').textContent = w;
+      document.getElementById('c-pemilih').textContent = p;
+      const cFoto = document.getElementById('c-foto');
+      cFoto.onerror = function() { this.onerror = null; this.src = fallbackAvatarUrl(k); };
+      cFoto.src = avatarSrc(k);
+      document.getElementById('c-urut').textContent = `No. ${String(k.urut).padStart(2, '0')} • ${k.panggilan || k.nama}`;
+      document.getElementById('c-nama').textContent = k.nama;
+      document.getElementById('c-meta').textContent = k.blokRumah;
 
-    const DPT_PER_WILAYAH = {"Nice 1 Barat": ["B-29 — John Henrikus Sihaloho", "B-30 — Taufik Budiarjo", "B-31 — Jimmy", "B-32 — Achmad Supardi", "B-33 — Arif Fitranugraha", "B-36 — Irul", "B-39 — Untung W.", "D-01 — Ismail", "D-02 — Ridwan Koswara", "D-03 — Farras Ghanikagi", "D-05 — Larasati", "D-06 — Adang", "D-07 — Susan", "D-08 — Rokhinul Huda", "D-09 — Dwi Handoko", "D-10 — Yuliska"], "Nice 1 Timur": ["A-19 / A-20 — Isbat", "A-21 — Priyanto", "A-25 — Didik Setiadi", "A-28 — Busman Temasila", "A-30 — Lisa", "A-32 — William", "A-33 — Yusra", "A-34 — Nilsen Ang", "D-15 — Billy Michael Warouw", "D-17 — Jaro Sinaga", "D-18 — Lerisma", "D-19 — Andrea Silvan Resha", "D-29 — Bambang Triwidido"], "Nice 2 Barat": ["D-32 — Ali Indra", "D-33 / D-34 — Mula Prasetyawan S.", "D-36 — Edi Hudiata", "D-37 — Edo", "D-40 — Yamin Yuliawan", "E-2 — Jaka Sutrisna", "E-3 — Alexander Prayogo", "E-6 — Basori", "E-7 — Saenal Mas'udi", "E-8 — Deny Nur Irawan", "E-9 — Chikasya", "E-11 — Khoyrul Huda", "E-12 — Romin ST"], "Nice 2 Timur": ["D-25 — Oppie", "D-27 — Yogi Herdiansyah", "D-28 — Nurhadi", "D-29 — Gunawan", "D-31 — Arief Kurniawan", "E-15 — Furqon", "E-16 / E-17 — Herroadi", "E-19 — Lutfi", "E-20 — Sodikin", "E-22 — Dian Wahyu", "E-23 — Suhendra", "E-25 — Wanto Hernawan"], "Nice 3 Utara": ["E-27 — Muhammad Ridwan Siregar", "E-29 — Freddy Siregar", "E-31 — Didik Lukito", "E-32 — Bowo", "E-33 — Syaukani", "E-35 — I J Rahmat Satyawan", "E-38 — Budi Sanyoto", "E-39 — Yulius Sigit Purnama Adhi", "E-40 — Welly", "E-41 — Endang Kumolosasi",
+      document.getElementById('vote-form-box').classList.add('hidden');
+      document.getElementById('vote-confirm-box').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormInputs() {
+      chosenIdx = null;
+      const selW = document.getElementById('sel-wilayah');
+      const selP = document.getElementById('sel-pemilih');
+      const txtC = document.getElementById('txt-catatan');
+      if (selW) selW.value = '';
+      if (selP) {
+        selP.value = '';
+        selP.disabled = true;
+        selP.className = 'w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-slate-100 text-slate-500';
+        selP.innerHTML = '<option value="">-- Pilih Jalan Terlebih Dahulu --</option>';
+      }
+      if (txtC) txtC.value = '';
+      renderCards();
+    }
+
+    function backToForm() {
+      document.getElementById('vote-confirm-box').classList.add('hidden');
+      document.getElementById('vote-success-box').classList.add('hidden');
+      document.getElementById('vote-form-box').classList.remove('hidden');
+    }
+
+    const USED_VOTERS_KEY = 'rt013_v2_used_voters_v1';
+    let usedVotersSet = new Set();
+    try {
+      const savedUsed = JSON.parse(localStorage.getItem(USED_VOTERS_KEY) || '[]');
+      if (Array.isArray(savedUsed)) usedVotersSet = new Set(savedUsed);
+    } catch (e) {}
+
+    function markVoterUsed(pemilih) {
+      usedVotersSet.add(pemilih);
+      try {
+        localStorage.setItem(USED_VOTERS_KEY, JSON.stringify([...usedVotersSet]));
+      } catch (e) {}
+    }
+
+    function clearLocalTrialStorage() {
+      localVotes = {};
+      usedVotersSet = new Set();
+      try {
+        localStorage.removeItem(USED_VOTERS_KEY);
+      } catch (e) {}
+    }
+
+    async function sendVote() {
+      const w = document.getElementById('sel-wilayah').value;
+      const p = document.getElementById('sel-pemilih').value;
+      const k = KANDIDAT_FINAL_TOP5[chosenIdx];
+
+      if (usedVotersSet.has(p) || Object.prototype.hasOwnProperty.call(localVotes, p)) {
+        showCustomAlert('Pemilih ini sudah tercatat mengirimkan suara (form hanya berlaku 1x input).');
+        return;
+      }
+
+      if (!WEB_APP_URL) {
+        localVotes[p] = { wilayah: w, calon: k.sheetValue };
+        markVoterUsed(p);
+        document.getElementById('vote-confirm-box').classList.add('hidden');
+        document.getElementById('vote-success-box').classList.remove('hidden');
+        document.getElementById('success-text').textContent = `Suara trial lokal tersimpan (1x input) untuk ${p} (${w}) → ${k.sheetValue}.`;
+        renderLocalWargaProgress();
+        return;
+      }
+
+      const btn = document.getElementById('btn-kirim-suara');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            wilayah: w,
+            pemilih: p,
+            pilihanFinal: k.sheetValue,
+            catatan: document.getElementById('txt-catatan').value,
+            oneTimeOnly: true
+          })
+        });
+        const out = await res.json();
+        if (out.ok) {
+          markVoterUsed(p);
+          document.getElementById('vote-confirm-box').classList.add('hidden');
+          document.getElementById('vote-success-box').classList.remove('hidden');
+          document.getElementById('success-text').textContent = out.message;
+          syncAllFromSheet();
+        } else {
+          showCustomAlert(out.error || 'Gagal mengirim suara.');
+        }
+      } catch (err) {
+        showCustomAlert('Gagal terhubung: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✓ Kirim Suara Sah';
+      }
+    }
+
+    function renderLocalWargaProgress() {
+      const sudahSet = new Set([...Object.keys(localVotes), ...usedVotersSet]);
+      const totalDpt = DAFTAR_WILAYAH.reduce((acc, w) => acc + DPT_PER_WILAYAH[w].length, 0);
+      const totalSudah = sudahSet.size;
+      const totalBelum = Math.max(totalDpt - totalSudah, 0);
+      const pct = totalDpt > 0 ? ((totalSudah / totalDpt) * 100).toFixed(1) : '0.0';
+
+      const perWilayah = DAFTAR_WILAYAH.map(w => {
+        const listW = DPT_PER_WILAYAH[w];
+        const sudahW = listW.filter(x => sudahSet.has(x)).length;
+        const belumRumah = listW.filter(x => !sudahSet.has(x)).map(x => x.split(' — ')[0]);
+        return {
+          wilayah: w,
+          targetDpt: listW.length,
+          sudahV2: sudahW,
+          belumRumah: belumRumah.length > 0 ? belumRumah.join(', ') : 'Lengkap ✓'
+        };
+      });
+
+      applyPartisipasiData({
+        summary: { totalDpt, sudahV2: totalSudah, belumV2: totalBelum, persenV2: pct },
+        perWilayah
+      }, 'Mode User Trial Lokal');
+    }
+
+    let showBelumDetailList = false;
+
+    function toggleBelumDetailList() {
+      showBelumDetailList = !showBelumDetailList;
+      const panel = document.getElementById('belum-detail-panel');
+      const btn = document.getElementById('btn-toggle-belum');
+      if (panel) panel.classList.toggle('hidden', !showBelumDetailList);
+      if (btn) btn.textContent = showBelumDetailList ? 'Sembunyikan Rincian Belum Milih' : 'Tampilkan Nama, No. Rumah & Jalan Belum Milih';
+    }
+
+    function buildBelumRincianFromWilayah(perWilayah, sudahSetFromSheet) {
+      const rows = [];
+      DAFTAR_WILAYAH.forEach(w => {
+        const listW = DPT_PER_WILAYAH[w] || [];
+        const wRow = (perWilayah || []).find(x => x.wilayah === w);
+        const rawBelumStr = wRow && typeof wRow.belumRumah === 'string' ? wRow.belumRumah : '';
+        const kodeDariSheet = new Set(
+          rawBelumStr === 'Lengkap ✓' || !rawBelumStr
+            ? []
+            : rawBelumStr.split(',').map(s => s.trim()).filter(Boolean)
+        );
+        const hasSheetBelumInfo = !!(wRow && Object.prototype.hasOwnProperty.call(wRow, 'belumRumah'));
+
+        listW.forEach(item => {
+          const parts = item.split(' — ');
+          const noRumah = (parts[0] || '').trim();
+          const nama = (parts[1] || item).trim();
+          const isBelum = hasSheetBelumInfo
+            ? kodeDariSheet.has(noRumah)
+            : (!sudahSetFromSheet.has(item) && !usedVotersSet.has(item) && !Object.prototype.hasOwnProperty.call(localVotes, item));
+          if (isBelum) {
+            rows.push({ nama, noRumah, jalan: w });
+          }
+        });
+      });
+      return rows;
+    }
+
+    function applyPartisipasiData(part, updatedText) {
+      document.getElementById('warga-updated').textContent = 'Update: ' + updatedText;
+      document.getElementById('w-sudah').textContent = `${part.summary.sudahV2} / ${part.summary.totalDpt}`;
+      document.getElementById('w-belum').textContent = `${part.summary.belumV2} KK`;
+      document.getElementById('w-persen').textContent = `${part.summary.persenV2}%`;
+
+      const box = document.getElementById('warga-wilayah-cards');
+      box.innerHTML = '';
+
+      const actionWrap = document.createElement('div');
+      actionWrap.className = 'bg-white rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-2';
+      actionWrap.innerHTML = `
+        <div class="text-xs text-slate-600">
+          <span class="font-bold text-slate-800">Rincian Belum Milih:</span> Ditampilkan saat diklik saja.
+        </div>
+        <button id="btn-toggle-belum" onclick="toggleBelumDetailList()" class="text-xs bg-[#1B365D] hover:bg-blue-900 text-white px-3 py-1.5 rounded-lg font-bold shrink-0">
+          ${showBelumDetailList ? 'Sembunyikan Rincian Belum Milih' : 'Tampilkan Nama, No. Rumah & Jalan Belum Milih'}
+        </button>
+      `;
+      box.appendChild(actionWrap);
+
+      const belumRows = buildBelumRincianFromWilayah(part.perWilayah || [], new Set());
+      const detailPanel = document.createElement('div');
+      detailPanel.id = 'belum-detail-panel';
+      detailPanel.className = `${showBelumDetailList ? '' : 'hidden'} bg-white rounded-xl p-3.5 border border-slate-200 space-y-2`;
+      if (belumRows.length === 0) {
+        detailPanel.innerHTML = `<div class="text-xs font-semibold text-emerald-700">Semua pemilih sudah memilih ✓</div>`;
+      } else {
+        detailPanel.innerHTML = `
+          <div class="text-xs font-extrabold text-slate-900">Daftar Belum Memilih (${belumRows.length} Pemilih)</div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${belumRows.map(r => `
+              <div class="py-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-slate-900">${r.nama}</span>
+                  <span class="text-slate-500">• No. Rumah: <strong class="text-slate-700">${r.noRumah}</strong></span>
+                </div>
+                <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${r.jalan}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      box.appendChild(detailPanel);
+
+      (part.perWilayah || []).forEach(row => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl p-3.5 border border-slate-200 space-y-1';
+        card.innerHTML = `
+          <div class="flex justify-between text-xs font-extrabold">
+            <span class="text-slate-900">${row.wilayah}</span>
+            <span class="text-[#1B365D]">${row.sudahV2} / ${row.targetDpt} KK</span>
+          </div>
+          <div class="text-[11px] text-slate-600"><span class="font-semibold">Belum V2:</span> ${row.belumRumah}</div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    async function loadPanitiaData() {
+      const pin = (document.getElementById('pin-input').value || '').trim();
+      const msg = document.getElementById('pin-msg');
+      msg.classList.add('hidden');
+
+      if (!pin) {
+        msg.textContent = 'Masukkan PIN panitia terlebih dahulu.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      if (!WEB_APP_URL) {
+        if (pin !== LOCAL_PANITIA_PIN) {
+          msg.textContent = 'PIN panitia tidak sesuai.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        verifiedPanitiaPin = pin;
+        const rekap = {};
+        const sebaran = {};
+        Object.values(localVotes).forEach(v => {
+          rekap[v.calon] = (rekap[v.calon] || 0) + 1;
+          if (!sebaran[v.calon]) sebaran[v.calon] = {};
+          sebaran[v.calon][v.wilayah] = (sebaran[v.calon][v.wilayah] || 0) + 1;
+        });
+        renderPanitiaList(rekap, sebaran);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=panitia&pin=${encodeURIComponent(pin)}`);
+        const out = await res.json();
+        if (!out.ok) {
+          msg.textContent = out.error || 'PIN salah.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        verifiedPanitiaPin = pin;
+        renderPanitiaList((out.panitia && out.panitia.rekapKandidat) || {}, (out.panitia && out.panitia.sebaranJalan) || {});
+      } catch (err) {
+        msg.textContent = 'Gagal memuat: ' + err.message;
+        msg.classList.remove('hidden');
+      }
+    }
+
+    async function resetTrialWithPin(source) {
+      const pinInput = (document.getElementById('pin-input').value || '').trim();
+      const pin = source === 'panel' ? (pinInput || verifiedPanitiaPin) : pinInput;
+      const msg = document.getElementById('pin-msg');
+      const statusMsg = document.getElementById('panitia-status-msg');
+      msg.classList.add('hidden');
+      if (statusMsg) statusMsg.classList.add('hidden');
+
+      if (!pin) {
+        msg.textContent = 'Masukkan PIN panitia untuk melakukan Reset Trial.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      if (!WEB_APP_URL) {
+        if (pin !== LOCAL_PANITIA_PIN) {
+          msg.textContent = 'PIN panitia tidak sesuai. Reset Trial dibatalkan.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        verifiedPanitiaPin = pin;
+        clearLocalTrialStorage();
+        resetFormInputs();
+        backToForm();
+        renderLocalWargaProgress();
+        renderPanitiaList({}, {});
+        if (statusMsg) {
+          statusMsg.textContent = 'Data trial lokal & daftar pemilih terpakai berhasil direset.';
+          statusMsg.classList.remove('hidden');
+        }
+        showCustomAlert('Data trial lokal telah direset ke 0 suara. Siap untuk uji coba ulang.', 'Reset Trial Berhasil');
+        return;
+      }
+
+      const btnLogin = document.getElementById('btn-reset-login');
+      const btnPanel = document.getElementById('btn-reset-panel');
+      if (btnLogin) btnLogin.disabled = true;
+      if (btnPanel) btnPanel.disabled = true;
+
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'reset_trial',
+            pin: pin
+          })
+        });
+        const out = await res.json();
+        if (!out.ok) {
+          const errText = out.error || 'PIN salah atau gagal reset data trial.';
+          if (source === 'login') {
+            msg.textContent = errText;
+            msg.classList.remove('hidden');
+          } else {
+            showCustomAlert(errText, 'Gagal Reset Trial');
+          }
+          return;
+        }
+
+        verifiedPanitiaPin = pin;
+        clearLocalTrialStorage();
+        resetFormInputs();
+        backToForm();
+        renderPanitiaList({}, {});
+        await syncAllFromSheet();
+        if (statusMsg) {
+          statusMsg.textContent = out.message || 'Data trial berhasil direset.';
+          statusMsg.classList.remove('hidden');
+        }
+        showCustomAlert(out.message || 'Data trial berhasil direset.', 'Reset Trial Berhasil');
+      } catch (err) {
+        showCustomAlert('Gagal memproses reset trial: ' + err.message, 'Error Koneksi');
+      } finally {
+        if (btnLogin) btnLogin.disabled = false;
+        if (btnPanel) btnPanel.disabled = false;
+      }
+    }
+
+    function renderPanitiaList(rekapKandidat, sebaranJalan) {
+      document.getElementById('panitia-login').classList.add('hidden');
+      document.getElementById('panitia-panel').classList.remove('hidden');
+
+      const list = document.getElementById('panitia-rekap-list');
+      list.innerHTML = '';
+      const entries = Object.entries(rekapKandidat).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-500">Belum ada suara masuk pada sesi ini.</div>';
+        return;
+      }
+      entries.forEach(([namaCalon, jumlah]) => {
+        const jalanMap = sebaranJalan[namaCalon] || {};
+        const chips = Object.entries(jalanMap)
+          .map(([j, c]) => `<span class="inline-block bg-blue-50 border border-blue-200 text-[#1B365D] px-2 py-0.5 rounded text-[10px] font-bold">${j}: ${c}</span>`)
+          .join(' ');
+
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5';
+        div.innerHTML = `
+          <div class="flex justify-between items-center">
+            <div class="text-xs font-extrabold text-slate-900">${namaCalon}</div>
+            <div class="text-sm font-extrabold text-emerald-700">${jumlah} suara</div>
+          </div>
+          <div class="flex flex-wrap gap-1">${chips}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
