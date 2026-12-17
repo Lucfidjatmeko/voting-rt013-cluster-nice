@@ -50,7 +50,7 @@
     <section id="sec-form" class="space-y-4">
       <div id="vote-form-box" class="space-y-4">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
-          <h2 class="text-sm font-extrabold text-[#1B365D] border-b border-slate-100 pb-2">Identitas Pemilih Sah (119 DPT)</h2>
+          <h2 class="text-sm font-extrabold text-[#1B365D] border-b border-slate-100 pb-2">Identitas Pemilih Sah (<span id="label-total-dpt">119</span> DPT)</h2>
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">1. Pilih Jalan / Wilayah</label>
@@ -216,7 +216,7 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxYiE46AEqxXv4T6TD3GoCAYdzRDXY8f7sNQu8tQGZPBjwscD24T_KYY31CnuEOD5EtOg/exec";
-    const LOCAL_PANITIA_PIN = "080218";
+    const LOCAL_PANITIA_PIN = "GANTI_PIN_BARU"; // Samakan dengan PIN baru panitia
     let verifiedPanitiaPin = "";
 
     let KANDIDAT_FINAL_TOP5 = [
@@ -277,9 +277,9 @@
       }
     ];
 
-    const DPT_PER_WILAYAH = {
+    let DPT_PER_WILAYAH = {
       "Nice 1 Barat": ["B-29 — John Henrikus Sihaloho", "B-30 — Taufik Budiarjo", "B-31 — Jimmy", "B-32 — Achmad Supardi", "B-33 — Arif Fitranugraha", "B-39 — Untung W.", "D-01 — Ismail", "D-02 — Ridwan Koswara", "D-03 — Farras Ghanikagi", "D-05 — Larasati", "D-06 — Adang", "D-07 — Susan", "D-08 — Rokhinul Huda", "D-09 — Dwi Handoko", "D-10 — Yuliska"],
-      "Nice 1 Timur": ["A-19 / A-20 — Isbat", "A-21 — Priyanto", "A-25 — Didik Setiadi", "A-28 — Busman Temasila", "A-30 — Lisa", "A-32 — William", "A-33 — Yusra", "A-34 — Nilsen Ang", "D-15 — Billy Michael Warouw", "D-17 — Jaro Sinaga", "D-18 — Lerisma", "D-19 — Andrea Silvan Resha", "D-29 — Bambang Triwidido"],
+      "Nice 1 Timur": ["A-19 / A-20 — Isbat", "A-21 — Priyanto", "A-25 — Didik Setiadi", "A-28 — Busman Temasila", "A-30 — Lisa", "A-32 — William", "A-33 — Yusra", "A-34 — Nilsen Ang", "D-15 — Billy Michael Warouw", "D-17 — Jaro Sinaga", "D-18 — Lerisma", "D-19 — Andrea Silvan Resha", "D-20 — Bambang Triwidido"],
       "Nice 2 Barat": ["D-32 — Ali Indra", "D-33 / D-34 — Mula Prasetyawan S.", "D-36 — Edi Hudiata", "D-37 — Edo", "D-40 — Yamin Yuliawan", "E-2 — Jaka Sutrisna", "E-3 — Alexander Prayogo", "E-6 — Basori", "E-7 — Saenal Mas'udi", "E-8 — Deny Nur Irawan", "E-9 — Chikasya", "E-11 — Khoyrul Huda", "E-12 — Romin ST"],
       "Nice 2 Timur": ["D-25 — Oppie", "D-27 — Yogi Herdiansyah", "D-28 — Nurhadi", "D-29 — Gunawan", "D-31 — Arief Kurniawan", "E-15 — Furqon", "E-16 / E-17 — Herroadi", "E-19 — Lutfi", "E-20 — Sodikin", "E-22 — Dian Wahyu", "E-23 — Suhendra", "E-25 — Wanto Hernawan"],
       "Nice 3 Utara": ["E-27 — Muhammad Ridwan Siregar", "E-29 — Freddy Siregar", "E-31 — Didik Lukito", "E-32 — Bowo", "E-33 — Syaukani", "E-35 — I J Rahmat Satyawan", "E-38 — Budi Sanyoto", "E-39 — Yulius Sigit Purnama Adhi", "E-40 — Welly", "E-41 — Endang Kumolosasi", "E-42 — Brian", "E-45 — Achmad Saepudin", "E-46 — Mochammad Soleh"],
@@ -289,7 +289,7 @@
       "Nice Luar Barat": ["B-12 — Ary Saktiawan", "B-18 — Lestari", "B-19 — Paul Yuniar", "B-23 — Raden Panji Eko Basuki Nugroho", "B-25 — Eri", "B-26 — Arman"],
       "Nice Luar Timur": ["A-02 — Heru Kristanoko", "A-03 — Ir. Rodrick RM Pangaribuan", "A-05 — Zulkarnaen", "A-06 — Aldy A. Masie", "A-07 — Muhammad Zakaria", "A-09 / A-10 — Joyce", "A-15 — Asmarianto", "A-16 — Paul Andow"]
     };
-    const DAFTAR_WILAYAH = Object.keys(DPT_PER_WILAYAH);
+    let DAFTAR_WILAYAH = Object.keys(DPT_PER_WILAYAH);
 
     let chosenIdx = null;
     let localVotes = {};
@@ -306,57 +306,31 @@
 
     function fallbackAvatarUrl(k) {
       const label = encodeURIComponent((k.panggilan || k.nama).slice(0, 18));
-      return `https://ui-avatars.com/api/?name=${label}&background=1B365D&color=ffffff&size=128&bold=true`;
-    }
-
-    function avatarSrc(k) {
-      const normalized = normalizeDrivePhotoUrl(k.foto);
-      if (normalized !== "") return normalized;
-      return fallbackAvatarUrl(k);
-    }
-
-    async function callWebApp(payloadObj, fallbackParams) {
-      try {
-        const res = await fetch(WEB_APP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payloadObj)
-        });
-        return await res.json();
-      } catch (postErr) {
-        if (!fallbackParams) throw postErr;
-        const qs = new URLSearchParams(fallbackParams).toString();
-        const getRes = await fetch(`${WEB_APP_URL}?${qs}`);
-        return await getRes.json();
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const selW = document.getElementById('sel-wilayah');
-      DAFTAR_WILAYAH.forEach(w => {
-        const opt = document.createElement('option');
-        opt.value = w;
-        opt.textContent = `${w} (${DPT_PER_WILAYAH[w].length} KK)`;
-        selW.appendChild(opt);
-      });
-      renderCards();
-      renderLocalWargaProgress();
-      if (WEB_APP_URL) syncAllFromSheet();
-    });
-
-    async function syncAllFromSheet() {
-      if (!WEB_APP_URL) {
-        renderLocalWargaProgress();
-        return;
-      }
-      const banner = document.getElementById('sync-status');
-      try {
-        const res = await fetch(`${WEB_APP_URL}?action=init`);
+      return `https://ui-avatars.com/api/?name=${label}&background=1B365D&color=ffffff&size=128&bold=true`; }  function avatarSrc(k) { const normalized = normalizeDrivePhotoUrl(k.foto); if (normalized !== "") return normalized; return fallbackAvatarUrl(k); }  async function callWebApp(payloadObj, fallbackParams) { try { const res = await fetch(WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payloadObj) }); return await res.json(); } catch (postErr) { if (!fallbackParams) throw postErr; const qs = new URLSearchParams(fallbackParams).toString(); const getRes = await fetch(`${WEB_APP_URL}?${qs}`); return await getRes.json(); } }  window.addEventListener('DOMContentLoaded', () => { const selW = document.getElementById('sel-wilayah'); DAFTAR_WILAYAH.forEach(w => { const opt = document.createElement('option'); opt.value = w; opt.textContent = `${w} (${DPT_PER_WILAYAH[w].length} KK)`; selW.appendChild(opt); }); renderCards(); renderLocalWargaProgress(); if (WEB_APP_URL) syncAllFromSheet(); });  async function syncAllFromSheet() { if (!WEB_APP_URL) { renderLocalWargaProgress(); return; } const banner = document.getElementById('sync-status'); try { const res = await fetch(`${WEB_APP_URL}?action=init`);
         const out = await res.json();
         if (!out.ok) {
           banner.className = 'bg-rose-50 border border-rose-200 text-rose-900 rounded-xl p-3 text-xs leading-relaxed';
           banner.innerHTML = `<strong>Gagal sinkronisasi Sheets:</strong> ${out.error || 'Respons tidak valid.'}`;
           return;
+        }
+
+        if (out.dpt && typeof out.dpt === 'object') {
+          DPT_PER_WILAYAH = out.dpt;
+          DAFTAR_WILAYAH = Object.keys(DPT_PER_WILAYAH);
+          const totalDpt = DAFTAR_WILAYAH.reduce((acc, w) => acc + DPT_PER_WILAYAH[w].length, 0);
+          const lblTotal = document.getElementById('label-total-dpt');
+          if (lblTotal) lblTotal.textContent = totalDpt;
+
+          const selW = document.getElementById('sel-wilayah');
+          const prevW = selW.value;
+          selW.innerHTML = '<option value="">-- Pilih Jalan / Wilayah --</option>';
+          DAFTAR_WILAYAH.forEach(w => {
+            const opt = document.createElement('option');
+            opt.value = w;
+            opt.textContent = `${w} (${DPT_PER_WILAYAH[w].length} KK)`;
+            selW.appendChild(opt);
+          });
+          if (prevW) selW.value = prevW;
         }
 
         if (Array.isArray(out.kandidat) && out.kandidat.length > 0) {
@@ -461,424 +435,4 @@
           <div class="flex items-start gap-3.5">
             <img src="${avatarSrc(k)}" onerror="this.onerror=null;this.src='${fallbackAvatarUrl(k)}'" alt="${k.nama}" class="w-16 h-16 rounded-2xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100" />
             <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-[#1B365D] text-white">No. ${noLabel}</span>
-                  ${panggilanHtml}
-                </div>
-                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">${active ? '✓ Terpilih' : 'Pilih'}</span>
-              </div>
-              <div class="text-sm font-extrabold text-slate-900 mt-1">${k.nama}</div>
-              <div class="text-[11px] font-semibold text-[#1B365D]">${k.blokRumah}</div>
-              ${bioHtml}
-            </div>
-          </div>
-          ${detailBlock}
-        `;
-        wrap.appendChild(el);
-      });
-    }
-
-    function showConfirmScreen() {
-      const w = document.getElementById('sel-wilayah').value;
-      const p = document.getElementById('sel-pemilih').value;
-      if (!w || !p) {
-        showCustomAlert('Pilih Jalan/Wilayah dan No. Rumah & Nama terlebih dahulu.');
-        return;
-      }
-      if (chosenIdx === null) {
-        showCustomAlert('Pilih 1 Kandidat Ketua RT Final terlebih dahulu.');
-        return;
-      }
-      const k = KANDIDAT_FINAL_TOP5[chosenIdx];
-      document.getElementById('c-wilayah').textContent = w;
-      document.getElementById('c-pemilih').textContent = p;
-      const cFoto = document.getElementById('c-foto');
-      cFoto.onerror = function() { this.onerror = null; this.src = fallbackAvatarUrl(k); };
-      cFoto.src = avatarSrc(k);
-      document.getElementById('c-urut').textContent = `No. ${String(k.urut).padStart(2, '0')} • ${k.panggilan || k.nama}`;
-      document.getElementById('c-nama').textContent = k.nama;
-      document.getElementById('c-meta').textContent = k.blokRumah;
-
-      document.getElementById('vote-form-box').classList.add('hidden');
-      document.getElementById('vote-confirm-box').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetFormInputs() {
-      chosenIdx = null;
-      const selW = document.getElementById('sel-wilayah');
-      const selP = document.getElementById('sel-pemilih');
-      const txtC = document.getElementById('txt-catatan');
-      if (selW) selW.value = '';
-      if (selP) {
-        selP.value = '';
-        selP.disabled = true;
-        selP.className = 'w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-slate-100 text-slate-500';
-        selP.innerHTML = '<option value="">-- Pilih Jalan Terlebih Dahulu --</option>';
-      }
-      if (txtC) txtC.value = '';
-      renderCards();
-    }
-
-    function backToForm() {
-      document.getElementById('vote-confirm-box').classList.add('hidden');
-      document.getElementById('vote-success-box').classList.add('hidden');
-      document.getElementById('vote-form-box').classList.remove('hidden');
-    }
-
-    const USED_VOTERS_KEY = 'rt013_v2_used_voters_v1';
-    let usedVotersSet = new Set();
-    try {
-      const savedUsed = JSON.parse(localStorage.getItem(USED_VOTERS_KEY) || '[]');
-      if (Array.isArray(savedUsed)) usedVotersSet = new Set(savedUsed);
-    } catch (e) {}
-
-    function markVoterUsed(pemilih) {
-      usedVotersSet.add(pemilih);
-      try {
-        localStorage.setItem(USED_VOTERS_KEY, JSON.stringify([...usedVotersSet]));
-      } catch (e) {}
-    }
-
-    function clearLocalTrialStorage() {
-      localVotes = {};
-      usedVotersSet = new Set();
-      try {
-        localStorage.removeItem(USED_VOTERS_KEY);
-      } catch (e) {}
-    }
-
-    async function sendVote() {
-      const w = document.getElementById('sel-wilayah').value;
-      const p = document.getElementById('sel-pemilih').value;
-      const k = KANDIDAT_FINAL_TOP5[chosenIdx];
-      const catatan = document.getElementById('txt-catatan').value;
-
-      if (usedVotersSet.has(p) || Object.prototype.hasOwnProperty.call(localVotes, p)) {
-        showCustomAlert('Pemilih ini sudah tercatat mengirimkan suara (form hanya berlaku 1x input).');
-        return;
-      }
-
-      if (!WEB_APP_URL) {
-        localVotes[p] = { wilayah: w, calon: k.sheetValue };
-        markVoterUsed(p);
-        document.getElementById('vote-confirm-box').classList.add('hidden');
-        document.getElementById('vote-success-box').classList.remove('hidden');
-        document.getElementById('success-text').textContent = `Suara trial lokal tersimpan (1x input) untuk ${p} (${w}) → ${k.sheetValue}.`;
-        renderLocalWargaProgress();
-        return;
-      }
-
-      const btn = document.getElementById('btn-kirim-suara');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      try {
-        const out = await callWebApp(
-          {
-            wilayah: w,
-            pemilih: p,
-            pilihanFinal: k.sheetValue,
-            catatan,
-            oneTimeOnly: true
-          },
-          {
-            action: 'vote',
-            wilayah: w,
-            pemilih: p,
-            pilihanFinal: k.sheetValue,
-            catatan
-          }
-        );
-
-        if (out.ok) {
-          markVoterUsed(p);
-          document.getElementById('vote-confirm-box').classList.add('hidden');
-          document.getElementById('vote-success-box').classList.remove('hidden');
-          document.getElementById('success-text').textContent = out.message;
-          syncAllFromSheet();
-        } else {
-          showCustomAlert(out.error || 'Gagal mengirim suara.');
-        }
-      } catch (err) {
-        showCustomAlert('Gagal terhubung: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✓ Kirim Suara Sah';
-      }
-    }
-
-    function renderLocalWargaProgress() {
-      const sudahSet = new Set([...Object.keys(localVotes), ...usedVotersSet]);
-      const totalDpt = DAFTAR_WILAYAH.reduce((acc, w) => acc + DPT_PER_WILAYAH[w].length, 0);
-      const totalSudah = sudahSet.size;
-      const totalBelum = Math.max(totalDpt - totalSudah, 0);
-      const pct = totalDpt > 0 ? ((totalSudah / totalDpt) * 100).toFixed(1) : '0.0';
-
-      const perWilayah = DAFTAR_WILAYAH.map(w => {
-        const listW = DPT_PER_WILAYAH[w];
-        const sudahW = listW.filter(x => sudahSet.has(x)).length;
-        const belumRumah = listW.filter(x => !sudahSet.has(x)).map(x => x.split(' — ')[0]);
-        return {
-          wilayah: w,
-          targetDpt: listW.length,
-          sudahV2: sudahW,
-          belumRumah: belumRumah.length > 0 ? belumRumah.join(', ') : 'Lengkap ✓'
-        };
-      });
-
-      applyPartisipasiData({
-        summary: { totalDpt, sudahV2: totalSudah, belumV2: totalBelum, persenV2: pct },
-        perWilayah
-      }, 'Mode User Trial Lokal');
-    }
-
-    let showBelumDetailList = false;
-
-    function toggleBelumDetailList() {
-      showBelumDetailList = !showBelumDetailList;
-      const panel = document.getElementById('belum-detail-panel');
-      const btn = document.getElementById('btn-toggle-belum');
-      if (panel) panel.classList.toggle('hidden', !showBelumDetailList);
-      if (btn) btn.textContent = showBelumDetailList ? 'Sembunyikan Rincian Belum Milih' : 'Tampilkan Nama, No. Rumah & Jalan Belum Milih';
-    }
-
-    function buildBelumRincianFromWilayah(perWilayah, sudahSetFromSheet) {
-      const rows = [];
-      DAFTAR_WILAYAH.forEach(w => {
-        const listW = DPT_PER_WILAYAH[w] || [];
-        const wRow = (perWilayah || []).find(x => x.wilayah === w);
-        const rawBelumStr = wRow && typeof wRow.belumRumah === 'string' ? wRow.belumRumah : '';
-        const kodeDariSheet = new Set(
-          rawBelumStr === 'Lengkap ✓' || !rawBelumStr
-            ? []
-            : rawBelumStr.split(',').map(s => s.trim()).filter(Boolean)
-        );
-        const hasSheetBelumInfo = !!(wRow && Object.prototype.hasOwnProperty.call(wRow, 'belumRumah'));
-
-        listW.forEach(item => {
-          const parts = item.split(' — ');
-          const noRumah = (parts[0] || '').trim();
-          const nama = (parts[1] || item).trim();
-          const isBelum = hasSheetBelumInfo
-            ? kodeDariSheet.has(noRumah)
-            : (!sudahSetFromSheet.has(item) && !usedVotersSet.has(item) && !Object.prototype.hasOwnProperty.call(localVotes, item));
-          if (isBelum) {
-            rows.push({ nama, noRumah, jalan: w });
-          }
-        });
-      });
-      return rows;
-    }
-
-    function applyPartisipasiData(part, updatedText) {
-      document.getElementById('warga-updated').textContent = 'Update: ' + updatedText;
-      document.getElementById('w-sudah').textContent = `${part.summary.sudahV2} / ${part.summary.totalDpt}`;
-      document.getElementById('w-belum').textContent = `${part.summary.belumV2} KK`;
-      document.getElementById('w-persen').textContent = `${part.summary.persenV2}%`;
-
-      const box = document.getElementById('warga-wilayah-cards');
-      box.innerHTML = '';
-
-      const actionWrap = document.createElement('div');
-      actionWrap.className = 'bg-white rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-2';
-      actionWrap.innerHTML = `
-        <div class="text-xs text-slate-600">
-          <span class="font-bold text-slate-800">Rincian Belum Milih:</span> Ditampilkan saat diklik saja.
-        </div>
-        <button id="btn-toggle-belum" onclick="toggleBelumDetailList()" class="text-xs bg-[#1B365D] hover:bg-blue-900 text-white px-3 py-1.5 rounded-lg font-bold shrink-0">
-          ${showBelumDetailList ? 'Sembunyikan Rincian Belum Milih' : 'Tampilkan Nama, No. Rumah & Jalan Belum Milih'}
-        </button>
-      `;
-      box.appendChild(actionWrap);
-
-      const belumRows = buildBelumRincianFromWilayah(part.perWilayah || [], new Set());
-      const detailPanel = document.createElement('div');
-      detailPanel.id = 'belum-detail-panel';
-      detailPanel.className = `${showBelumDetailList ? '' : 'hidden'} bg-white rounded-xl p-3.5 border border-slate-200 space-y-2`;
-      if (belumRows.length === 0) {
-        detailPanel.innerHTML = `<div class="text-xs font-semibold text-emerald-700">Semua pemilih sudah memilih ✓</div>`;
-      } else {
-        detailPanel.innerHTML = `
-          <div class="text-xs font-extrabold text-slate-900">Daftar Belum Memilih (${belumRows.length} Pemilih)</div>
-          <div class="divide-y divide-slate-100 text-xs">
-            ${belumRows.map(r => `
-              <div class="py-1.5 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span class="font-bold text-slate-900">${r.nama}</span>
-                  <span class="text-slate-500">• No. Rumah: <strong class="text-slate-700">${r.noRumah}</strong></span>
-                </div>
-                <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${r.jalan}</span>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-      box.appendChild(detailPanel);
-
-      (part.perWilayah || []).forEach(row => {
-        const card = document.createElement('div');
-        card.className = 'bg-white rounded-xl p-3.5 border border-slate-200 space-y-1';
-        card.innerHTML = `
-          <div class="flex justify-between text-xs font-extrabold">
-            <span class="text-slate-900">${row.wilayah}</span>
-            <span class="text-[#1B365D]">${row.sudahV2} / ${row.targetDpt} KK</span>
-          </div>
-          <div class="text-[11px] text-slate-600"><span class="font-semibold">Belum V2:</span> ${row.belumRumah}</div>
-        `;
-        box.appendChild(card);
-      });
-    }
-
-    async function loadPanitiaData() {
-      const pin = (document.getElementById('pin-input').value || '').trim();
-      const msg = document.getElementById('pin-msg');
-      msg.classList.add('hidden');
-
-      if (!pin) {
-        msg.textContent = 'Masukkan PIN panitia terlebih dahulu.';
-        msg.classList.remove('hidden');
-        return;
-      }
-
-      if (!WEB_APP_URL) {
-        if (pin !== LOCAL_PANITIA_PIN) {
-          msg.textContent = 'PIN panitia tidak sesuai.';
-          msg.classList.remove('hidden');
-          return;
-        }
-        verifiedPanitiaPin = pin;
-        const rekap = {};
-        const sebaran = {};
-        Object.values(localVotes).forEach(v => {
-          rekap[v.calon] = (rekap[v.calon] || 0) + 1;
-          if (!sebaran[v.calon]) sebaran[v.calon] = {};
-          sebaran[v.calon][v.wilayah] = (sebaran[v.calon][v.wilayah] || 0) + 1;
-        });
-        renderPanitiaList(rekap, sebaran);
-        return;
-      }
-
-      try {
-        const res = await fetch(`${WEB_APP_URL}?action=panitia&pin=${encodeURIComponent(pin)}`);
-        const out = await res.json();
-        if (!out.ok) {
-          msg.textContent = out.error || 'PIN salah.';
-          msg.classList.remove('hidden');
-          return;
-        }
-        verifiedPanitiaPin = pin;
-        renderPanitiaList((out.panitia && out.panitia.rekapKandidat) || {}, (out.panitia && out.panitia.sebaranJalan) || {});
-      } catch (err) {
-        msg.textContent = 'Gagal memuat: ' + err.message;
-        msg.classList.remove('hidden');
-      }
-    }
-
-    async function resetTrialWithPin(source) {
-      const pinInput = (document.getElementById('pin-input').value || '').trim();
-      const pin = source === 'panel' ? (pinInput || verifiedPanitiaPin) : pinInput;
-      const msg = document.getElementById('pin-msg');
-      const statusMsg = document.getElementById('panitia-status-msg');
-      msg.classList.add('hidden');
-      if (statusMsg) statusMsg.classList.add('hidden');
-
-      if (!pin) {
-        msg.textContent = 'Masukkan PIN panitia untuk melakukan Reset Trial.';
-        msg.classList.remove('hidden');
-        return;
-      }
-
-      if (!WEB_APP_URL) {
-        if (pin !== LOCAL_PANITIA_PIN) {
-          msg.textContent = 'PIN panitia tidak sesuai. Reset Trial dibatalkan.';
-          msg.classList.remove('hidden');
-          return;
-        }
-        verifiedPanitiaPin = pin;
-        clearLocalTrialStorage();
-        resetFormInputs();
-        backToForm();
-        renderLocalWargaProgress();
-        renderPanitiaList({}, {});
-        if (statusMsg) {
-          statusMsg.textContent = 'Data trial lokal & daftar pemilih terpakai berhasil direset.';
-          statusMsg.classList.remove('hidden');
-        }
-        showCustomAlert('Data trial lokal telah direset ke 0 suara. Siap untuk uji coba ulang.', 'Reset Trial Berhasil');
-        return;
-      }
-
-      const btnLogin = document.getElementById('btn-reset-login');
-      const btnPanel = document.getElementById('btn-reset-panel');
-      if (btnLogin) btnLogin.disabled = true;
-      if (btnPanel) btnPanel.disabled = true;
-
-      try {
-        const out = await callWebApp(
-          { action: 'reset_trial', pin },
-          { action: 'reset_trial', pin }
-        );
-        if (!out.ok) {
-          const errText = out.error || 'PIN salah atau gagal reset data trial.';
-          if (source === 'login') {
-            msg.textContent = errText;
-            msg.classList.remove('hidden');
-          } else {
-            showCustomAlert(errText, 'Gagal Reset Trial');
-          }
-          return;
-        }
-
-        verifiedPanitiaPin = pin;
-        clearLocalTrialStorage();
-        resetFormInputs();
-        backToForm();
-        renderPanitiaList({}, {});
-        await syncAllFromSheet();
-        if (statusMsg) {
-          statusMsg.textContent = out.message || 'Data trial berhasil direset.';
-          statusMsg.classList.remove('hidden');
-        }
-        showCustomAlert(out.message || 'Data trial berhasil direset.', 'Reset Trial Berhasil');
-      } catch (err) {
-        showCustomAlert('Gagal memproses reset trial: ' + err.message, 'Error Koneksi');
-      } finally {
-        if (btnLogin) btnLogin.disabled = false;
-        if (btnPanel) btnPanel.disabled = false;
-      }
-    }
-
-    function renderPanitiaList(rekapKandidat, sebaranJalan) {
-      document.getElementById('panitia-login').classList.add('hidden');
-      document.getElementById('panitia-panel').classList.remove('hidden');
-
-      const list = document.getElementById('panitia-rekap-list');
-      list.innerHTML = '';
-      const entries = Object.entries(rekapKandidat).sort((a, b) => b[1] - a[1]);
-      if (entries.length === 0) {
-        list.innerHTML = '<div class="text-xs text-slate-500">Belum ada suara masuk pada sesi ini.</div>';
-        return;
-      }
-      entries.forEach(([namaCalon, jumlah]) => {
-        const jalanMap = sebaranJalan[namaCalon] || {};
-        const chips = Object.entries(jalanMap)
-          .map(([j, c]) => `<span class="inline-block bg-blue-50 border border-blue-200 text-[#1B365D] px-2 py-0.5 rounded text-[10px] font-bold">${j}: ${c}</span>`)
-          .join(' ');
-
-        const div = document.createElement('div');
-        div.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5';
-        div.innerHTML = `
-          <div class="flex justify-between items-center">
-            <div class="text-xs font-extrabold text-slate-900">${namaCalon}</div>
-            <div class="text-sm font-extrabold text-emerald-700">${jumlah} suara</div>
-          </div>
-          <div class="flex flex-wrap gap-1">${chips}</div>
-        `;
-        list.appendChild(div);
-      });
-    }
-  </script>
-</body>
-</html>
+              <div class="
